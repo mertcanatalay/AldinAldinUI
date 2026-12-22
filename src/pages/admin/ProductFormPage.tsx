@@ -11,16 +11,11 @@ import { IMAGE_ACCEPT } from '../../api/services/fileService';
 import AdminTopbar from '../../components/layout/AdminTopbar';
 import SectionCard from '../../components/common/SectionCard';
 import PageLoader from '../../components/common/PageLoader';
-import type { Category, Product, ProductStatus } from '../../types';
-import { CATEGORIES } from '../../utils/constants';
+import type { CategoryNode, Product, ProductStatus } from '../../types';
+import { categoryService } from '../../api/services/categoryService';
+import CategoryPicker from '../../components/form/CategoryPicker';
+import { resolveCategory } from '../../utils/category';
 import { colors, radius } from '../../theme/tokens';
-
-const SUB_CATEGORIES: Record<Category, string[]> = {
-  Elektronik: ['Kablosuz Kulaklıklar', 'Akıllı Saatler', 'Ses Sistemleri'],
-  'Ev & Yaşam': ['Mutfak', 'Aydınlatma', 'Dekorasyon'],
-  Giyim: ['Ayakkabı', 'Dış Giyim', 'Spor'],
-  Aksesuar: ['Çanta', 'Cüzdan', 'Takı'],
-};
 
 const COLOR_OPTIONS = [
   { name: 'Orman Yeşili', hex: '#2F4A3A' },
@@ -38,7 +33,7 @@ type FormState = {
   vat: string;
   stock: string;
   criticalStock: string;
-  category: Category;
+  category: string;
   subCategory: string;
   colors: string[];
   image: string;
@@ -57,8 +52,8 @@ const empty: FormState = {
   vat: '20',
   stock: '',
   criticalStock: '5',
-  category: 'Elektronik',
-  subCategory: SUB_CATEGORIES.Elektronik[0]!,
+  category: '',
+  subCategory: '',
   colors: [],
   image: '',
   status: 'Yayında',
@@ -76,7 +71,7 @@ const fromProduct = (p: Product): FormState => ({
   oldPrice: p.oldPrice ? String(p.oldPrice) : '',
   stock: String(p.stock),
   category: p.category,
-  subCategory: SUB_CATEGORIES[p.category][0]!,
+  subCategory: p.subCategory ?? '',
   colors: p.colors?.map((c) => c.name) ?? [],
   image: p.image,
   status: p.status,
@@ -86,12 +81,17 @@ const fromProduct = (p: Product): FormState => ({
 export default function ProductFormPage() {
   const { id } = useParams();
   const { data: product, loading } = useAsync(() => (id ? productService.getById(id) : Promise.resolve(undefined)), [id]);
-  const ready = !id || !loading;
+  const { data: tree, error: treeError } = useAsync(() => categoryService.getSellerTree(), []);
+  const ready = (!id || !loading) && !!tree;
+  if (treeError) return <Alert severity="error" sx={{ m: 6 }}>Kategoriler yüklenemedi. Sayfayı yenileyin.</Alert>;
+  const base = id && product ? fromProduct(product) : empty;
+  // kategori, mağaza türünün izin verdiği ağaçtan seçilir (eski ürünlerde ilk uygun seçenek gelir)
+  const initial = tree ? { ...base, ...resolveCategory(tree, base) } : base;
   // key: ürün değişince veya yüklenince form state'i baştan kurulur
-  return <ProductForm key={`${id ?? 'new'}-${ready}`} id={id} loading={!ready} initial={id && product ? fromProduct(product) : empty} />;
+  return <ProductForm key={`${id ?? 'new'}-${ready}`} id={id} loading={!ready} tree={tree ?? []} initial={initial} />;
 }
 
-function ProductForm({ id, initial, loading }: { id?: string; initial: FormState; loading: boolean }) {
+function ProductForm({ id, initial, loading, tree }: { id?: string; initial: FormState; loading: boolean; tree: CategoryNode[] }) {
   const isEdit = !!id;
   const navigate = useNavigate();
   const [form, setForm] = useState<FormState>(initial);
@@ -112,6 +112,7 @@ function ProductForm({ id, initial, loading }: { id?: string; initial: FormState
       oldPrice: form.oldPrice ? Number(form.oldPrice) : undefined,
       stock: Number(form.stock),
       category: form.category,
+      subCategory: form.subCategory,
       colors: COLOR_OPTIONS.filter((c) => form.colors.includes(c.name)),
       image: form.image || '/images/products/kulaklik.png',
       status: form.status,
@@ -183,24 +184,11 @@ function ProductForm({ id, initial, loading }: { id?: string; initial: FormState
 
               <SectionCard title="Kategori ve Varyantlar">
                 <Box sx={{ display: 'grid', gap: 4, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
-                  <TextField
-                    label="Ana Kategori"
-                    select
-                    value={form.category}
-                    onChange={(e) => {
-                      const c = e.target.value as Category;
-                      setForm((f) => ({ ...f, category: c, subCategory: SUB_CATEGORIES[c][0]! }));
-                    }}
-                  >
-                    {CATEGORIES.map((c) => (
-                      <MenuItem key={c} value={c}>{c}</MenuItem>
-                    ))}
-                  </TextField>
-                  <TextField label="Alt Kategori" select value={form.subCategory} onChange={(e) => set('subCategory', e.target.value)}>
-                    {SUB_CATEGORIES[form.category].map((c) => (
-                      <MenuItem key={c} value={c}>{c}</MenuItem>
-                    ))}
-                  </TextField>
+                  <CategoryPicker
+                    tree={tree}
+                    value={{ category: form.category, subCategory: form.subCategory }}
+                    onChange={(v) => setForm((f) => ({ ...f, ...v }))}
+                  />
                 </Box>
                 <Typography variant="subtitle2" color="text.secondary" sx={{ mt: 5, mb: 2 }}>
                   Renk Seçenekleri

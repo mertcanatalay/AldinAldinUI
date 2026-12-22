@@ -1,13 +1,13 @@
-import { Avatar, Box, Chip, Divider, Typography } from '@mui/material';
+import { Avatar, Box, Chip, Divider, IconButton, Tooltip, Typography } from '@mui/material';
+import Logout from '@mui/icons-material/Logout';
 import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
 import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
 import ManageAccountsOutlined from '@mui/icons-material/ManageAccountsOutlined';
-import StorefrontOutlined from '@mui/icons-material/StorefrontOutlined';
 import AssignmentReturnOutlined from '@mui/icons-material/AssignmentReturnOutlined';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
 import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined';
-import { Link, NavLink } from 'react-router';
+import { Link, NavLink, useNavigate } from 'react-router';
 import BrandLogo from '../common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
 import { initials } from '../../utils/format';
@@ -44,7 +44,8 @@ const linkSx = {
 } as const;
 
 export default function AdminSidebar() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const fullName = user?.role === 'seller' ? `${user.firstName} ${user.lastName}` : 'Ahmet Yılmaz';
 
   return (
@@ -83,12 +84,9 @@ export default function AdminSidebar() {
       </Box>
 
       <Box sx={{ mt: 'auto', display: 'grid', gap: 3 }}>
-        <Box component={Link} to="/" sx={linkSx}>
-          <StorefrontOutlined />
-          Mağazayı Gör
-        </Box>
         <Divider />
-        <Box component={Link} to="/admin/account" sx={{ display: 'flex', alignItems: 'center', gap: 3, px: 2 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box component={Link} to="/admin/account" sx={{ display: 'flex', alignItems: 'center', gap: 3, px: 2, flex: 1, minWidth: 0 }}>
           <Avatar sx={{ bgcolor: colors.primaryContainer, fontFamily: 'Manrope', fontWeight: 700, fontSize: 14 }}>
             {initials(fullName)}
           </Avatar>
@@ -98,6 +96,19 @@ export default function AdminSidebar() {
               Mağaza Yöneticisi
             </Typography>
           </Box>
+        </Box>
+        <Tooltip title="Çıkış Yap">
+          <IconButton
+            aria-label="Çıkış Yap"
+            onClick={() => {
+              logout();
+              navigate('/login');
+            }}
+            sx={{ color: colors.error }}
+          >
+            <Logout />
+          </IconButton>
+        </Tooltip>
         </Box>
       </Box>
     </Box>

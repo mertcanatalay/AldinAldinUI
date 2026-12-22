@@ -8,7 +8,7 @@ import { Link, NavLink, useNavigate, useSearchParams } from 'react-router';
 import BrandLogo from '../common/BrandLogo';
 import { useShop } from '../../context/ShopContext';
 import { useAuth } from '../../context/AuthContext';
-import { CATEGORIES } from '../../utils/constants';
+import { HEADER_CATEGORIES } from '../../utils/constants';
 import { colors, motion, radius } from '../../theme/tokens';
 
 const navLinkSx = {
@@ -55,7 +55,7 @@ export default function Header() {
           <Box component={NavLink} to="/" end sx={navLinkSx}>
             Keşfet
           </Box>
-          {CATEGORIES.map((c) => (
+          {HEADER_CATEGORIES.map((c) => (
             <Box
               key={c}
               component={Link}

@@ -10,6 +10,7 @@ import { checkImage, fileService, IMAGE_ACCEPT } from '../../api/services/fileSe
 import { storeService } from '../../api/services/storeService';
 import { colors, motion, radius } from '../../theme/tokens';
 import CityDistrictFields from '../../components/form/CityDistrictFields';
+import { STORE_TYPES } from '../../utils/constants';
 
 type Role = 'buyer' | 'seller';
 
@@ -131,8 +132,8 @@ export default function RegisterPage() {
             <FormSection title="B. Mağaza Bilgileri" subtitle="Müşterilerin göreceği mağaza vitrini detayları">
               <Box sx={grid2}>
                 <TextField name="storeName" label="Mağaza adı" required placeholder="Örn: Nordic Studio TR" />
-                <TextField name="storeType" label="Mağaza türü" select defaultValue="Elektronik">
-                  {['Elektronik', 'Ev & Yaşam', 'Moda & Giyim', 'Aksesuar', 'Çoklu Kategori'].map((o) => <MenuItem key={o} value={o}>{o}</MenuItem>)}
+                <TextField name="storeType" label="Mağaza türü" select required defaultValue="Elektronik" helperText="Ürünlerinizi yalnızca bu kategorinin alt kategorilerine ekleyebilirsiniz">
+                  {STORE_TYPES.map((o) => <MenuItem key={o} value={o}>{o}</MenuItem>)}
                 </TextField>
                 <TextField name="storeDescription" label="Mağaza açıklaması" multiline minRows={3} sx={{ gridColumn: { sm: 'span 2' } }} />
                 <Button

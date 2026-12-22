@@ -1,6 +1,8 @@
 import { Badge, Box, IconButton, InputBase, Typography } from '@mui/material';
 import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
+import Logout from '@mui/icons-material/Logout';
+import { useAuth } from '../../context/AuthContext';
 import Search from '@mui/icons-material/Search';
 import { colors, radius } from '../../theme/tokens';
 
@@ -11,6 +13,8 @@ interface Props {
 }
 
 export default function AdminTopbar({ title, searchPlaceholder = 'Sipariş veya ürün ara...', onSearch }: Props) {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   return (
     <Box
       component="header"
@@ -59,6 +63,17 @@ export default function AdminTopbar({ title, searchPlaceholder = 'Sipariş veya 
         <Badge variant="dot" color="secondary">
           <NotificationsOutlined sx={{ fontSize: 20 }} />
         </Badge>
+      </IconButton>
+      {/* sol menü md altında gizli: çıkışa buradan ulaşılır */}
+      <IconButton
+        aria-label="Çıkış Yap"
+        onClick={() => {
+          logout();
+          navigate('/login');
+        }}
+        sx={{ display: { xs: 'inline-flex', md: 'none' }, border: `1px solid ${colors.outlineVariant}`, color: colors.error }}
+      >
+        <Logout sx={{ fontSize: 20 }} />
       </IconButton>
     </Box>
   );

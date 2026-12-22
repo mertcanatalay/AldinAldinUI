@@ -5,7 +5,7 @@ import MainLayout from '../layouts/MainLayout';
 import AuthLayout from '../layouts/AuthLayout';
 import AccountLayout from '../layouts/AccountLayout';
 import AdminLayout from '../layouts/AdminLayout';
-import { GuestOnly, RequireAuth } from './guards';
+import { GuestOnly, NoSeller, RequireAuth } from './guards';
 import * as P from './pages';
 import { INFO_ROUTES } from '../data/infoPages';
 
@@ -20,11 +20,6 @@ export const router = createBrowserRouter([
   {
     element: <MainLayout />,
     children: [
-      { index: true, element: page(P.HomePage) },
-      { path: 'products', element: page(P.CatalogPage) },
-      { path: 'product/:id', element: page(P.ProductDetailPage) },
-      { path: 'cart', element: page(P.CartPage) },
-      { path: 'store/:id', element: page(P.StorePage) },
       { path: 'faq', element: page(P.FaqPage) },
       { path: 'contact', element: page(P.ContactPage) },
       { path: 'forbidden', element: page(P.ForbiddenPage) },
@@ -37,24 +32,35 @@ export const router = createBrowserRouter([
         ),
       })),
       {
-        element: <RequireAuth />,
+        // satıcı alışveriş tarafına giremez -> /admin
+        element: <NoSeller />,
         children: [
-          { path: 'checkout', element: page(P.CheckoutPage) },
-          { path: 'order-confirmation/:orderNo', element: page(P.OrderConfirmationPage) },
+          { index: true, element: page(P.HomePage) },
+          { path: 'products', element: page(P.CatalogPage) },
+          { path: 'product/:id', element: page(P.ProductDetailPage) },
+          { path: 'cart', element: page(P.CartPage) },
+          { path: 'store/:id', element: page(P.StorePage) },
           {
-            path: 'account',
-            element: <AccountLayout />,
+            element: <RequireAuth />,
             children: [
-              { index: true, element: page(P.AccountInfoPage) },
-              { path: 'orders', element: page(P.OrderHistoryPage) },
-              { path: 'orders/:orderNo', element: page(P.OrderDetailPage) },
-              { path: 'orders/:orderNo/tracking', element: page(P.CargoTrackingPage) },
-              { path: 'returns', element: page(P.ReturnsPage) },
-              { path: 'cards', element: page(P.PaymentMethodsPage) },
-              { path: 'notifications', element: page(P.NotificationSettingsPage) },
-              { path: 'addresses', element: page(P.AddressesPage) },
-              { path: 'addresses/new', element: page(P.NewAddressPage) },
-              { path: 'favorites', element: page(P.FavoritesPage) },
+              { path: 'checkout', element: page(P.CheckoutPage) },
+              { path: 'order-confirmation/:orderNo', element: page(P.OrderConfirmationPage) },
+              {
+                path: 'account',
+                element: <AccountLayout />,
+                children: [
+                  { index: true, element: page(P.AccountInfoPage) },
+                  { path: 'orders', element: page(P.OrderHistoryPage) },
+                  { path: 'orders/:orderNo', element: page(P.OrderDetailPage) },
+                  { path: 'orders/:orderNo/tracking', element: page(P.CargoTrackingPage) },
+                  { path: 'returns', element: page(P.ReturnsPage) },
+                  { path: 'cards', element: page(P.PaymentMethodsPage) },
+                  { path: 'notifications', element: page(P.NotificationSettingsPage) },
+                  { path: 'addresses', element: page(P.AddressesPage) },
+                  { path: 'addresses/new', element: page(P.NewAddressPage) },
+                  { path: 'favorites', element: page(P.FavoritesPage) },
+                ],
+              },
             ],
           },
         ],

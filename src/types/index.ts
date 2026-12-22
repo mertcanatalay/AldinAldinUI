@@ -1,4 +1,11 @@
-export type Category = 'Elektronik' | 'Ev & Yaşam' | 'Giyim' | 'Aksesuar';
+/** Ana kategori adı (API'deki kategori ağacının kökleri) */
+export type Category = string;
+
+export interface CategoryNode {
+  id: string;
+  name: string;
+  children: { id: string; name: string }[];
+}
 
 export type ProductStatus = 'Yayında' | 'Kritik Stok' | 'Tükeniyor' | 'Taslak' | 'Arşivlendi';
 
@@ -13,6 +20,7 @@ export interface Product {
   brand: string;
   sku: string;
   category: Category;
+  subCategory?: string;
   price: number;
   oldPrice?: number;
   rating: number;

@@ -1,7 +1,6 @@
 import { Alert, Avatar, Box, Button, Chip, CircularProgress, MenuItem, Paper, TextField, Typography } from '@mui/material';
 import PhotoCameraOutlined from '@mui/icons-material/PhotoCameraOutlined';
 import Verified from '@mui/icons-material/Verified';
-import StorefrontOutlined from '@mui/icons-material/StorefrontOutlined';
 import SaveOutlined from '@mui/icons-material/SaveOutlined';
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
@@ -17,11 +16,11 @@ import { useImageUpload } from '../../hooks/useImageUpload';
 import { IMAGE_ACCEPT } from '../../api/services/fileService';
 import { colors } from '../../theme/tokens';
 import { formatDate, initials } from '../../utils/format';
+import { STORE_TYPES } from '../../utils/constants';
 
 const grid2 = { display: 'grid', gap: 4, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } } as const;
 const span2 = { gridColumn: { sm: 'span 2' } } as const;
 
-const STORE_TYPES = ['Elektronik', 'Ev & Yaşam', 'Moda & Giyim', 'Aksesuar', 'Çoklu Kategori'];
 const COMPANY_TYPES = ['Şahıs', 'Limited', 'Anonim'] as const;
 
 function Section({ title, tag, children }: { title: string; tag: string; children: ReactNode }) {
@@ -141,9 +140,6 @@ export default function SellerAccountPage() {
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', gap: 3 }}>
-            <Button component={Link} to={`/store/${meta.id}`} variant="outlined" color="inherit" startIcon={<StorefrontOutlined />}>
-              Mağaza Sayfası
-            </Button>
             <Button type="submit" form="seller-form" variant="contained" startIcon={<SaveOutlined />} disabled={saving}>
               Bilgileri Güncelle
             </Button>
@@ -170,7 +166,7 @@ export default function SellerAccountPage() {
           <Section title="Mağaza Bilgileri" tag="Vitrin Profili">
             <Box sx={grid2}>
               <TextField label="Mağaza Adı" required value={store.name} onChange={setSt('name')} />
-              <TextField label="Mağaza Türü" select value={store.storeType} onChange={setSt('storeType')}>
+              <TextField label="Mağaza Türü" select required value={store.storeType} onChange={setSt('storeType')} helperText="Yeni ürünler yalnızca bu kategorinin alt kategorilerine eklenebilir">
                 {STORE_TYPES.map((o) => (
                   <MenuItem key={o} value={o}>{o}</MenuItem>
                 ))}

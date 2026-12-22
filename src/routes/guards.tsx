@@ -12,6 +12,13 @@ export function RequireAuth({ role }: { role?: UserRole }) {
   return <Outlet />;
 }
 
+/** Alışveriş sayfaları yalnızca alıcı/misafir içindir; satıcı hesabı sadece satış panelini kullanır. */
+export function NoSeller() {
+  const { user } = useAuth();
+  if (user?.role === 'seller') return <Navigate to="/admin" replace />;
+  return <Outlet />;
+}
+
 /** Giriş yapmış kullanıcıyı auth sayfalarından uzak tutar. */
 export function GuestOnly() {
   const { user } = useAuth();

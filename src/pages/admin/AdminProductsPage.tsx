@@ -1,4 +1,4 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, MenuItem, Paper, TextField, Tooltip, Typography } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Paper, TextField, Tooltip, Typography } from '@mui/material';
 import Add from '@mui/icons-material/Add';
 import EditOutlined from '@mui/icons-material/EditOutlined';
 import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
@@ -14,7 +14,9 @@ import { useAsync } from '../../hooks/useAsync';
 import AdminTopbar from '../../components/layout/AdminTopbar';
 import StatusChip from '../../components/common/StatusChip';
 import type { Category, Product } from '../../types';
-import { CATEGORIES } from '../../utils/constants';
+import { categoryService } from '../../api/services/categoryService';
+import CategoryPicker from '../../components/form/CategoryPicker';
+import { resolveCategory, type CategoryValue } from '../../utils/category';
 import { formatPrice } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 import { useImageUpload } from '../../hooks/useImageUpload';
@@ -50,7 +52,7 @@ export default function AdminProductsPage() {
         ),
       },
       { accessorKey: 'sku', header: 'SKU', size: 120 },
-      { accessorKey: 'category', header: 'Kategori', size: 120 },
+      { id: 'category', accessorFn: (p) => (p.subCategory ? `${p.category} › ${p.subCategory}` : p.category), header: 'Kategori', size: 180 },
       {
         accessorKey: 'price',
         header: 'Fiyat',
@@ -105,6 +107,10 @@ export default function AdminProductsPage() {
 
   // Hızlı ekleme penceresindeki fotoğraf (seçilince SFTP'ye yüklenir)
   const [quickImage, setQuickImage] = useState('');
+  // hızlı ekleme: mağaza türüne uygun kategori ağacı
+  const { data: tree = [] } = useAsync(() => categoryService.getSellerTree(), []);
+  const [quickCategory, setQuickCategory] = useState<CategoryValue>({ category: '', subCategory: '' });
+  const quickValue = resolveCategory(tree, quickCategory);
   const { upload: uploadQuickImage, uploading } = useImageUpload('products', setQuickImage);
 
   const createProduct = async (e: FormEvent<HTMLFormElement>) => {
@@ -119,7 +125,8 @@ export default function AdminProductsPage() {
       name: f.name!,
       brand: f.brand!,
       sku: f.sku!,
-      category: f.category as Category,
+      category: quickValue.category,
+      subCategory: quickValue.subCategory,
       price: Number(f.price),
       stock,
       image: quickImage,
@@ -149,7 +156,7 @@ export default function AdminProductsPage() {
       <AdminTopbar title="Ürün Yönetimi" searchPlaceholder="Ürün adı veya SKU ara..." onSearch={setSearch} />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-          {[null, ...CATEGORIES].map((c) => (
+          {[null, ...new Set(products.map((p) => p.category))].map((c) => (
             <Button key={c ?? 'all'} size="small" variant={category === c ? 'contained' : 'outlined'} color={category === c ? 'primary' : 'inherit'} onClick={() => setCategory(c)}>
               {c ?? 'Tümü'}
             </Button>
@@ -181,11 +188,7 @@ export default function AdminProductsPage() {
           <DialogContent>
             <Paper elevation={0} sx={{ display: 'grid', gap: 4, gridTemplateColumns: '1fr 1fr', pt: 2 }}>
               <TextField name="name" label="Ürün Adı" required placeholder="Örn: Kablosuz Mekanik Klavye" sx={{ gridColumn: 'span 2' }} />
-              <TextField name="category" label="Kategori" select defaultValue="Elektronik">
-                {CATEGORIES.map((c) => (
-                  <MenuItem key={c} value={c}>{c}</MenuItem>
-                ))}
-              </TextField>
+              <CategoryPicker tree={tree} value={quickValue} onChange={setQuickCategory} />
               <TextField name="brand" label="Marka" required placeholder="Örn: Nordic Audio" />
               <TextField name="sku" label="SKU Kodu" required placeholder="ALD-ELK-045" />
               <TextField name="price" label="Fiyat (₺)" type="number" required placeholder="1999" />
