@@ -3,6 +3,9 @@ import NotificationsOutlined from '@mui/icons-material/NotificationsOutlined';
 import { Link, useNavigate } from 'react-router';
 import Logout from '@mui/icons-material/Logout';
 import { useAuth } from '../../context/AuthContext';
+import { useRealtimeEvent } from '../../context/RealtimeContext';
+import { notificationService } from '../../api/services/notificationService';
+import { useAsync } from '../../hooks/useAsync';
 import Search from '@mui/icons-material/Search';
 import { colors, radius } from '../../theme/tokens';
 
@@ -14,6 +17,9 @@ interface Props {
 
 export default function AdminTopbar({ title, searchPlaceholder = 'Sipariş veya ürün ara...', onSearch }: Props) {
   const { logout } = useAuth();
+  const { data: notifications = [], reload } = useAsync(() => notificationService.getSellerNotifications());
+  const unread = notifications.filter((n) => !n.read).length;
+  useRealtimeEvent('notification', reload);
   const navigate = useNavigate();
   return (
     <Box
@@ -60,7 +66,7 @@ export default function AdminTopbar({ title, searchPlaceholder = 'Sipariş veya 
         />
       </Box>
       <IconButton component={Link} to="/admin/notifications" aria-label="Bildirimler" sx={{ border: `1px solid ${colors.outlineVariant}` }}>
-        <Badge variant="dot" color="secondary">
+        <Badge badgeContent={unread} max={99} color="secondary">
           <NotificationsOutlined sx={{ fontSize: 20 }} />
         </Badge>
       </IconButton>

@@ -6,16 +6,19 @@ import { theme } from './theme/theme';
 import { router } from './routes/router';
 import { AuthProvider } from './context/AuthContext';
 import { ShopProvider } from './context/ShopContext';
+import { RealtimeProvider } from './context/RealtimeContext';
 
 export default function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <AuthProvider>
-        <ShopProvider>
-          <RouterProvider router={router} />
-          <ToastContainer position="bottom-right" autoClose={2500} hideProgressBar newestOnTop theme="colored" />
-        </ShopProvider>
+        <RealtimeProvider>
+          <ShopProvider>
+            <RouterProvider router={router} />
+            <ToastContainer position="bottom-right" autoClose={2500} hideProgressBar newestOnTop theme="colored" />
+          </ShopProvider>
+        </RealtimeProvider>
       </AuthProvider>
     </ThemeProvider>
   );

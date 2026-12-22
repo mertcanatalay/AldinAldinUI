@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { toast } from 'react-toastify';
 import type { CartItem, Product } from '../types';
 import { useAuth } from './AuthContext';
+import { useRealtimeEvent } from './RealtimeContext';
 import { USE_MOCK } from '../api/axiosClient';
 import { cartService, type ServerCart } from '../api/services/cartService';
 
@@ -83,6 +84,12 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [isServer, user, setLocalCart]);
+
+  // sepet başka sekmede / mobilde değişti: güncel hali sunucudan anlık gelir
+  const onCartChanged = useCallback((cart: ServerCart) => {
+    if (user && isServer) setRemote({ userId: user.id, cart });
+  }, [user, isServer]);
+  useRealtimeEvent('cartChanged', onCartChanged);
 
   // çıkış yapınca / başka kullanıcı girince eski sunucu sepeti gösterilmez
   const serverCart = isServer && remote?.userId === user?.id ? remote!.cart : null;

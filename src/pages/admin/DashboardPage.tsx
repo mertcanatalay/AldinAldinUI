@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Box, Button, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import PaymentsOutlined from '@mui/icons-material/PaymentsOutlined';
 import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined';
@@ -9,6 +10,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { orderService } from '../../api/services/orderService';
 import { productService } from '../../api/services/productService';
+import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { useAsync } from '../../hooks/useAsync';
 import AdminTopbar from '../../components/layout/AdminTopbar';
 import SectionCard from '../../components/common/SectionCard';
@@ -39,9 +41,14 @@ function StatCard({ label, value, hint, icon, positive }: { label: string; value
 }
 
 export default function DashboardPage() {
-  const { data: stats, loading } = useAsync(() => orderService.getDashboard());
-  const { data: orders = [] } = useAsync(() => orderService.getStoreOrders());
-  const { data: products = [] } = useAsync(() => productService.getSellerProducts());
+  const { data: stats, loading, reload: reloadStats } = useAsync(() => orderService.getDashboard());
+  const { data: orders = [], reload: reloadOrders } = useAsync(() => orderService.getStoreOrders());
+  const { data: products = [], reload: reloadProducts } = useAsync(() => productService.getSellerProducts());
+  // yeni sipariş / kritik stok bildirimi: özet kartları canlı güncellenir
+  useRealtimeEvent('notification', useCallback((n) => {
+    if (n.type === 'order') { reloadStats(); reloadOrders(); }
+    if (n.type === 'order' || n.type === 'stock') reloadProducts();
+  }, [reloadStats, reloadOrders, reloadProducts]));
 
   const critical = products.filter((p) => p.stock <= 6).sort((a, b) => a.stock - b.stock).slice(0, 3);
   const maxWeekly = Math.max(...(stats?.weeklyRevenue.map((d) => d.value) ?? [1]));

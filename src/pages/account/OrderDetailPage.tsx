@@ -1,10 +1,11 @@
 import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
 import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Link, useParams } from 'react-router';
 import { toast } from 'react-toastify';
 import { orderService } from '../../api/services/orderService';
+import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { useAsync } from '../../hooks/useAsync';
 import PageTitle from '../../components/common/PageTitle';
 import PageLoader from '../../components/common/PageLoader';
@@ -19,7 +20,8 @@ import { formatDate } from '../../utils/format';
 
 export default function OrderDetailPage() {
   const { orderNo = '' } = useParams();
-  const { data: order, setData, loading } = useAsync(() => orderService.getByNo(orderNo), [orderNo]);
+  const { data: order, setData, loading, reload } = useAsync(() => orderService.getByNo(orderNo), [orderNo]);
+  useRealtimeEvent('orderUpdated', useCallback((e) => e.orderNo === orderNo && reload(), [orderNo, reload]));
   const [returnItem, setReturnItem] = useState<OrderItem | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);

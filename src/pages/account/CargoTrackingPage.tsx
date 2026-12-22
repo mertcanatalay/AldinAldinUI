@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Box, IconButton, Paper, Tooltip, Typography } from '@mui/material';
 import Check from '@mui/icons-material/Check';
 import ContentCopy from '@mui/icons-material/ContentCopy';
@@ -8,6 +9,7 @@ import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { toast } from 'react-toastify';
 import { orderService } from '../../api/services/orderService';
+import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { useAsync } from '../../hooks/useAsync';
 import PageTitle from '../../components/common/PageTitle';
 import PageLoader from '../../components/common/PageLoader';
@@ -27,7 +29,8 @@ const STEPS: { label: string; icon: ReactNode; reachedAt: OrderStatus[]; date?: 
 
 export default function CargoTrackingPage() {
   const { orderNo = '' } = useParams();
-  const { data: order, loading } = useAsync(() => orderService.getByNo(orderNo), [orderNo]);
+  const { data: order, loading, reload } = useAsync(() => orderService.getByNo(orderNo), [orderNo]);
+  useRealtimeEvent('orderUpdated', useCallback((e) => e.orderNo === orderNo && reload(), [orderNo, reload]));
 
   const header = (
     <PageTitle

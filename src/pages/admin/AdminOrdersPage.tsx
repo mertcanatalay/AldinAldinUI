@@ -1,8 +1,9 @@
 import { Box, Button, Divider, MenuItem, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import { Link } from 'react-router';
 import { orderService } from '../../api/services/orderService';
+import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { useAsync } from '../../hooks/useAsync';
 import AdminTopbar from '../../components/layout/AdminTopbar';
 import StatusChip from '../../components/common/StatusChip';
@@ -13,7 +14,8 @@ import { formatPrice, formatDate } from '../../utils/format';
 import { colors } from '../../theme/tokens';
 
 export default function AdminOrdersPage() {
-  const { data: orders = [], setData, loading } = useAsync(() => orderService.getStoreOrders());
+  const { data: orders = [], setData, loading, reload } = useAsync(() => orderService.getStoreOrders());
+  useRealtimeEvent('notification', useCallback((n) => n.type === 'order' && reload(), [reload]));
   const [filter, setFilter] = useState<OrderStatus | 'Tümü'>('Tümü');
   const [search, setSearch] = useState('');
   const [selectedNo, setSelectedNo] = useState<string | null>(null);

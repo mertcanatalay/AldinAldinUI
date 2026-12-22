@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { Box, Button, Paper, Typography } from '@mui/material';
 import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined';
 import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined';
@@ -8,6 +9,7 @@ import InfoOutlined from '@mui/icons-material/InfoOutlined';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { notificationService } from '../../api/services/notificationService';
+import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { useAsync } from '../../hooks/useAsync';
 import AdminTopbar from '../../components/layout/AdminTopbar';
 import PageLoader from '../../components/common/PageLoader';
@@ -27,6 +29,8 @@ const ICONS: Record<NotificationType, ReactNode> = {
 export default function AdminNotificationsPage() {
   const { data: items = [], setData, loading } = useAsync(() => notificationService.getSellerNotifications());
   const unread = items.filter((n) => !n.read).length;
+  // yeni bildirim listenin başına anında eklenir
+  useRealtimeEvent('notification', useCallback((n) => setData([n, ...items]), [setData, items]));
 
   const markAllRead = async () => {
     await notificationService.markAllRead();

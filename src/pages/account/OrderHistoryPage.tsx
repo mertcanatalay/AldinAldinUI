@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { orderService } from '../../api/services/orderService';
 import { productService } from '../../api/services/productService';
+import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { useAsync } from '../../hooks/useAsync';
 import { useShop } from '../../context/ShopContext';
 import PageTitle from '../../components/common/PageTitle';
@@ -23,7 +24,8 @@ function orderInfo(o: Order) {
 }
 
 export default function OrderHistoryPage() {
-  const { data: orders = [], loading } = useAsync(() => orderService.getMyOrders());
+  const { data: orders = [], loading, reload } = useAsync(() => orderService.getMyOrders());
+  useRealtimeEvent('orderUpdated', reload);
   const { addToCart } = useShop();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('Tümü');
 
