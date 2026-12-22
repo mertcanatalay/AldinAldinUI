@@ -1,0 +1,124 @@
+import { Box, Button, Paper, Typography } from '@mui/material';
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
+import { useState } from 'react';
+import { Link } from 'react-router';
+import { orderService } from '../../api/services/orderService';
+import { productService } from '../../api/services/productService';
+import { useAsync } from '../../hooks/useAsync';
+import { useShop } from '../../context/ShopContext';
+import PageTitle from '../../components/common/PageTitle';
+import PageLoader from '../../components/common/PageLoader';
+import StatusChip from '../../components/common/StatusChip';
+import EmptyState from '../../components/common/EmptyState';
+import type { Order, OrderStatus } from '../../types';
+import { formatPrice } from '../../utils/format';
+import { colors, radius } from '../../theme/tokens';
+
+const FILTERS: (OrderStatus | 'Tümü')[] = ['Tümü', 'Hazırlanıyor', 'Kargoda', 'Teslim Edildi'];
+
+function orderInfo(o: Order) {
+  if (o.status === 'Teslim Edildi') return `${o.deliveredAt} tarihinde teslim edildi`;
+  if (o.status === 'Kargoda') return `Kargo Firması: ${o.cargoCompany}`;
+  return `Tahmini teslimat: ${o.estimatedDelivery}`;
+}
+
+export default function OrderHistoryPage() {
+  const { data: orders = [], loading } = useAsync(() => orderService.getMyOrders());
+  const { addToCart } = useShop();
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('Tümü');
+
+  const visible = filter === 'Tümü' ? orders : orders.filter((o) => o.status === filter);
+
+  const buyAgain = async (o: Order) => {
+    for (const item of o.items) {
+      const p = await productService.getById(item.productId);
+      if (p) addToCart(p, item.quantity);
+    }
+  };
+
+  return (
+    <>
+      <PageTitle title="Siparişlerim" />
+      <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 6 }}>
+        {FILTERS.map((f) => (
+          <Button
+            key={f}
+            size="small"
+            variant={filter === f ? 'contained' : 'outlined'}
+            color={filter === f ? 'primary' : 'inherit'}
+            onClick={() => setFilter(f)}
+          >
+            {f === 'Tümü' ? `Tümü (${orders.length})` : f}
+          </Button>
+        ))}
+      </Box>
+
+      {loading ? (
+        <PageLoader />
+      ) : visible.length === 0 ? (
+        <EmptyState icon={<ReceiptLongOutlined />} title="Sipariş bulunamadı" actionLabel="Alışverişe Başla" actionTo="/products" />
+      ) : (
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {visible.map((o) => (
+            <Paper key={o.orderNo} variant="outlined" sx={{ overflow: 'hidden' }}>
+              <Box
+                sx={{
+                  px: 5,
+                  py: 3,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  flexWrap: 'wrap',
+                  bgcolor: colors.surfaceContainerLow,
+                  borderBottom: `1px solid ${colors.outlineVariant}`,
+                }}
+              >
+                <Typography variant="h6">#{o.orderNo}</Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {o.date}
+                </Typography>
+                <StatusChip status={o.status} />
+                <Typography variant="h5" className="tabular-nums" sx={{ ml: 'auto' }}>
+                  {formatPrice(o.total)}
+                </Typography>
+              </Box>
+              <Box sx={{ p: 5, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                  {o.items.map((i) => (
+                    <Box
+                      key={i.productId}
+                      component="img"
+                      src={i.image}
+                      alt={i.name}
+                      sx={{ width: 64, height: 64, borderRadius: `${radius.md}px`, objectFit: 'cover', bgcolor: colors.surfaceContainerLow }}
+                    />
+                  ))}
+                </Box>
+                <Box sx={{ flex: 1, minWidth: 200 }}>
+                  <Typography variant="subtitle1">
+                    {o.items.length > 1 ? `${o.items.length} ürün · ${o.address.split(', ').pop()}` : o.items[0]?.name}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {orderInfo(o)}
+                  </Typography>
+                </Box>
+                <Button component={Link} to={`/account/orders/${o.orderNo}`} variant="outlined" color="inherit">
+                  Sipariş Detayı
+                </Button>
+                {o.status === 'Teslim Edildi' ? (
+                  <Button variant="outlined" color="primary" onClick={() => buyAgain(o)}>
+                    Tekrar Satın Al
+                  </Button>
+                ) : (
+                  <Button component={Link} to={`/account/orders/${o.orderNo}/tracking`} variant="contained">
+                    Kargo Takibi
+                  </Button>
+                )}
+              </Box>
+            </Paper>
+          ))}
+        </Box>
+      )}
+    </>
+  );
+}

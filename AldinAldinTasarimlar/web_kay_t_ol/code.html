@@ -1,0 +1,502 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kayıt Ol — AldinAldin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#001337',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#142850',
+        'light-on-primary-container': '#7E90BE',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#241000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#422100',
+        'light-on-tertiary-container': '#B9865A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FD',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FBF8FD',
+        'light-surface-dim': '#DBD9DD',
+        'light-surface-bright': '#FBF8FD',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F7',
+        'light-surface-container': '#EFEDF1',
+        'light-surface-container-high': '#E9E7EB',
+        'light-surface-container-highest': '#E4E2E6',
+        'light-on-surface': '#1B1B1E',
+        'light-surface-variant': '#E1E2EC',
+        'light-on-surface-variant': '#44464E',
+        'light-outline': '#75777F',
+        'light-outline-variant': '#C5C6D0',
+        'light-inverse-surface': '#303033',
+        'light-inverse-on-surface': '#F2F0F4',
+        'light-inverse-primary': '#B4C6F7',
+        'dark-primary': '#B4C6F7',
+        'dark-on-primary': '#1C2F57',
+        'dark-primary-container': '#142850',
+        'dark-on-primary-container': '#7E90BE',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#F5BB8B',
+        'dark-on-tertiary': '#4B2804',
+        'dark-tertiary-container': '#422100',
+        'dark-on-tertiary-container': '#B9865A',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121316',
+        'dark-on-background': '#E4E2E6',
+        'dark-surface': '#121316',
+        'dark-surface-dim': '#121316',
+        'dark-surface-bright': '#39393C',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343438',
+        'dark-on-surface': '#E4E2E6',
+        'dark-surface-variant': '#44464E',
+        'dark-on-surface-variant': '#C5C6D0',
+        'dark-outline': '#8F9099',
+        'dark-outline-variant': '#44464E',
+        'dark-inverse-surface': '#E4E2E6',
+        'dark-inverse-on-surface': '#303033',
+        'dark-inverse-primary': '#4C5E89',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;family=Source+Sans+3:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Minimal Web Auth Header -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
+        <a href="../web-home/WebHome.html" class="flex items-center gap-gutter-sm">
+          <div class="w-10 h-10 rounded-md bg-light-primary flex items-center justify-center text-light-on-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shopping_bag</span>
+          </div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">AldinAldin</span>
+        </a>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span data-design-text-token="body-md" class="hidden sm:inline font-body text-body-md text-light-on-surface-variant">Zaten hesabınız var mı?</span>
+          <a href="../web-login/WebLogin.html" class="rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant px-gutter-md py-2 font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Giriş Yap</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Registration Flow -->
+    <main class="flex-1 w-full max-w-3xl mx-auto px-gutter-xl py-section flex flex-col gap-gutter-lg">
+      <!-- Page Title -->
+      <div class="flex flex-col gap-1 text-center">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Hesap Oluştur</h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant">Alışveriş yapmak için Alıcı Üyeliği, mağaza açmak için Satıcı Üyeliği seçin</p>
+      </div>
+
+      <!-- Account Type Selector (Alıcı vs Satıcı) -->
+      <section aria-label="Üyelik türü seçimi" class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <button id="tab-buyer" type="button" aria-pressed="true" class="rounded-lg border-2 border-light-primary bg-light-surface-container-lowest p-gutter-md flex items-center gap-gutter-md text-left transition-colors duration-state-change">
+          <span class="w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Alıcı Üyeliği</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ürün keşfetmek ve sipariş vermek için</span>
+          </div>
+        </button>
+
+        <button id="tab-seller" type="button" aria-pressed="false" class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex items-center gap-gutter-md text-left hover:border-light-primary/60 transition-colors duration-state-change">
+          <span class="w-11 h-11 rounded-full bg-light-surface-container text-light-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">storefront</span>
+          </span>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Satıcı / Mağaza Üyeliği</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Mağaza açmak ve ürün satmak için</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- BUYER REGISTRATION FORM -->
+      <form id="buyer-form" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg" onsubmit="event.preventDefault(); window.location.href=&#39;../web-home/WebHome.html&#39;;">
+        <div class="border-b border-light-outline-variant pb-gutter-sm">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Kişisel Bilgiler</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Sipariş ve teslimat süreçleriniz için temel hesap bilgileriniz</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <label for="buyer-first-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Ad</label>
+            <input id="buyer-first-name" type="text" required placeholder="Örn: Zeynep" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="buyer-last-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Soyad</label>
+            <input id="buyer-last-name" type="text" required placeholder="Örn: Kaya" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <label for="buyer-email" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">E-posta</label>
+            <input id="buyer-email" type="email" required placeholder="ornek@eposta.com" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="buyer-phone" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Telefon numarası</label>
+            <input id="buyer-phone" type="tel" required placeholder="05XX XXX XX XX" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <label for="buyer-password" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Şifre</label>
+            <input id="buyer-password" type="password" required placeholder="En az 8 karakter" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="buyer-password-confirm" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Şifre tekrar</label>
+            <input id="buyer-password-confirm" type="password" required placeholder="Şifrenizi tekrar girin" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </div>
+        </div>
+
+        <label class="flex items-center gap-gutter-sm cursor-pointer">
+          <input type="checkbox" required class="rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Üyelik Sözleşmesi ve Aydınlatma Metni&#39;ni okudum, onaylıyorum.</span>
+        </label>
+
+        <button type="submit" class="w-full rounded-full bg-light-primary text-light-on-primary py-3.5 px-gutter-xl font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+          <span data-design-text-token="label-lg">Alıcı Hesabı Oluştur</span>
+        </button>
+      </form>
+
+      <!-- SELLER REGISTRATION FORM (A, B, C, D) -->
+      <form id="seller-form" class="hidden flex-col gap-gutter-lg" onsubmit="event.preventDefault(); window.location.href=&#39;../admin-dashboard/AdminDashboard.html&#39;;">
+        <!-- A. Hesap bilgileri -->
+        <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="border-b border-light-outline-variant pb-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">A. Hesap Bilgileri</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Mağaza yöneticisi giriş bilgileri</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="seller-first-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Ad</label>
+              <input id="seller-first-name" type="text" required placeholder="Örn: Ahmet" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="seller-last-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Soyad</label>
+              <input id="seller-last-name" type="text" required placeholder="Örn: Yılmaz" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="seller-email" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">E-posta</label>
+              <input id="seller-email" type="email" required placeholder="magaza@sirket.com" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="seller-phone" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Telefon</label>
+              <input id="seller-phone" type="tel" required placeholder="05XX XXX XX XX" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="seller-password" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Şifre</label>
+              <input id="seller-password" type="password" required placeholder="En az 8 karakter" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="seller-password-confirm" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Şifre tekrar</label>
+              <input id="seller-password-confirm" type="password" required placeholder="Şifrenizi tekrar girin" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+          </div>
+        </section>
+
+        <!-- B. Mağaza bilgileri -->
+        <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="border-b border-light-outline-variant pb-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">B. Mağaza Bilgileri</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Müşterilerin göreceği mağaza vitrini detayları</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="store-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Mağaza adı</label>
+              <input id="store-name" type="text" required placeholder="Örn: Nordic Studio TR" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="store-type" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Mağaza türü</label>
+              <select id="store-type" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                <option value="Elektronik">Elektronik</option>
+                <option value="Ev &amp; Yaşam">Ev &amp; Yaşam</option>
+                <option value="Moda &amp; Giyim">Moda &amp; Giyim</option>
+                <option value="Aksesuar">Aksesuar</option>
+                <option value="Çoklu Kategori">Çoklu Kategori</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="store-desc" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Mağaza açıklaması</label>
+            <textarea id="store-desc" rows="3" required placeholder="Mağazanız ve sunduğunuz ürünler hakkında kısa bilgi..." class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-start">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Mağaza logosu</span>
+              <label for="store-logo-input" class="rounded-md border border-dashed border-light-outline-variant bg-light-surface-container-low px-gutter-md py-3 flex items-center gap-gutter-sm cursor-pointer hover:border-light-primary">
+                <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">add_photo_alternate</span>
+                <span id="store-logo-label" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Logo seçin (PNG, JPG)</span>
+                <input id="store-logo-input" type="file" accept="image/*" class="hidden">
+              </label>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="store-website" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Mağaza web sitesi (isteğe bağlı)</label>
+              <input id="store-website" type="url" placeholder="https://www.magazaniz.com" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+          </div>
+        </section>
+
+        <!-- C. Şirket bilgileri -->
+        <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="border-b border-light-outline-variant pb-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">C. Şirket Bilgileri</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Fatura ve resmi satıcı doğrulaması için şirket kayıt bilgileri</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="company-type" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Şirket türü</label>
+              <select id="company-type" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                <option value="Şahıs">Şahıs</option>
+                <option value="Limited" selected>Limited</option>
+                <option value="Anonim">Anonim</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="company-title" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Şirket unvanı</label>
+              <input id="company-title" type="text" required placeholder="Örn: Nordic Teknoloji Tic. Ltd. Şti." class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="tax-office" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Vergi dairesi</label>
+              <input id="tax-office" type="text" required placeholder="Kadıköy V.D." class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label id="tax-id-label" for="tax-id" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Vergi numarası / T.C. Kimlik No</label>
+              <input id="tax-id" type="text" required placeholder="10 veya 11 haneli numara" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="mersis-no" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">MERSİS numarası (varsa)</label>
+              <input id="mersis-no" type="text" placeholder="16 haneli MERSİS no" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="company-address" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Şirket adresi</label>
+            <input id="company-address" type="text" required placeholder="Mahalle, cadde, sokak, bina ve kapı no" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="company-city" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">İl</label>
+              <input id="company-city" type="text" required placeholder="İstanbul" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="company-district" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">İlçe</label>
+              <input id="company-district" type="text" required placeholder="Kadıköy" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="company-zip" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Posta kodu</label>
+              <input id="company-zip" type="text" required placeholder="34710" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+          </div>
+        </section>
+
+        <!-- D. Ödeme bilgileri -->
+        <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="border-b border-light-outline-variant pb-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">D. Ödeme Bilgileri</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Satış hak edişlerinin aktarılacağı banka hesabı bilgileri</p>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <label for="seller-iban" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">IBAN</label>
+            <input id="seller-iban" type="text" required placeholder="TR00 0000 0000 0000 0000 0000 00" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums uppercase focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="account-holder" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Hesap sahibi adı</label>
+              <input id="account-holder" type="text" required placeholder="Şirket unvanı veya şahıs adı" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="bank-name" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Banka bilgisi</label>
+              <input id="bank-name" type="text" readonly placeholder="IBAN üzerinden otomatik belirlenir" class="w-full rounded-md bg-light-surface-container border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface-variant focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+          </div>
+        </section>
+
+        <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <label class="flex items-center gap-gutter-sm cursor-pointer">
+            <input type="checkbox" required class="rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Satıcı İş Ortaklığı Sözleşmesi&#39;ni ve Aydınlatma Metni&#39;ni okudum, onaylıyorum.</span>
+          </label>
+          <button type="submit" class="w-full rounded-full bg-light-primary text-light-on-primary py-3.5 px-gutter-xl font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Satıcı Başvurusunu Tamamla</span>
+          </button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabBuyer = document.getElementById('tab-buyer');
+      const tabSeller = document.getElementById('tab-seller');
+      const buyerForm = document.getElementById('buyer-form');
+      const sellerForm = document.getElementById('seller-form');
+      const companyType = document.getElementById('company-type');
+      const taxIdLabel = document.getElementById('tax-id-label');
+      const ibanInput = document.getElementById('seller-iban');
+      const bankInput = document.getElementById('bank-name');
+      const logoInput = document.getElementById('store-logo-input');
+      const logoLabel = document.getElementById('store-logo-label');
+
+      function switchRole(isSeller) {
+        tabBuyer.setAttribute('aria-pressed', isSeller ? 'false' : 'true');
+        tabSeller.setAttribute('aria-pressed', isSeller ? 'true' : 'false');
+
+        if (isSeller) {
+          tabSeller.className = 'rounded-lg border-2 border-light-primary bg-light-surface-container-lowest p-gutter-md flex items-center gap-gutter-md text-left transition-colors duration-state-change';
+          tabSeller.querySelector('span:first-child').className = 'w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0';
+          tabBuyer.className = 'rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex items-center gap-gutter-md text-left hover:border-light-primary/60 transition-colors duration-state-change';
+          tabBuyer.querySelector('span:first-child').className = 'w-11 h-11 rounded-full bg-light-surface-container text-light-primary flex items-center justify-center shrink-0';
+          buyerForm.classList.add('hidden');
+          sellerForm.classList.remove('hidden');
+          sellerForm.classList.add('flex');
+        } else {
+          tabBuyer.className = 'rounded-lg border-2 border-light-primary bg-light-surface-container-lowest p-gutter-md flex items-center gap-gutter-md text-left transition-colors duration-state-change';
+          tabBuyer.querySelector('span:first-child').className = 'w-11 h-11 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0';
+          tabSeller.className = 'rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex items-center gap-gutter-md text-left hover:border-light-primary/60 transition-colors duration-state-change';
+          tabSeller.querySelector('span:first-child').className = 'w-11 h-11 rounded-full bg-light-surface-container text-light-primary flex items-center justify-center shrink-0';
+          sellerForm.classList.add('hidden');
+          sellerForm.classList.remove('flex');
+          buyerForm.classList.remove('hidden');
+        }
+      }
+
+      if (tabBuyer) tabBuyer.addEventListener('click', () => switchRole(false));
+      if (tabSeller) tabSeller.addEventListener('click', () => switchRole(true));
+
+      if (companyType && taxIdLabel) {
+        companyType.addEventListener('change', function () {
+          taxIdLabel.textContent = companyType.value === 'Şahıs'
+            ? 'T.C. Kimlik Numarası (Şahıs Şirketi)'
+            : 'Vergi Numarası';
+        });
+      }
+
+      if (ibanInput && bankInput) {
+        ibanInput.addEventListener('input', function () {
+          const clean = ibanInput.value.replace(/\s+/g, '').toUpperCase();
+          if (clean.length >= 9 && clean.startsWith('TR')) {
+            const code = clean.slice(4, 9);
+            const map = { '00062': 'Garanti BBVA', '00064': 'Türkiye İş Bankası', '00046': 'Akbank', '00010': 'Ziraat Bankası', '00067': 'Yapı Kredi' };
+            bankInput.value = map[code] || 'Doğrulanan Türkiye Bankası';
+          } else {
+            bankInput.value = '';
+          }
+        });
+      }
+
+      if (logoInput && logoLabel) {
+        logoInput.addEventListener('change', function () {
+          if (logoInput.files && logoInput.files[0]) {
+            logoLabel.textContent = logoInput.files[0].name;
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

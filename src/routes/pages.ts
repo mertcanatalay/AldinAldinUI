@@ -1,0 +1,38 @@
+import { lazy } from 'react';
+
+// Her sayfa ayrı bir chunk olarak yüklenir
+export const HomePage = lazy(() => import('../pages/web/HomePage'));
+export const CatalogPage = lazy(() => import('../pages/web/CatalogPage'));
+export const ProductDetailPage = lazy(() => import('../pages/web/ProductDetailPage'));
+export const CartPage = lazy(() => import('../pages/web/CartPage'));
+export const CheckoutPage = lazy(() => import('../pages/web/CheckoutPage'));
+export const OrderConfirmationPage = lazy(() => import('../pages/web/OrderConfirmationPage'));
+export const NotFoundPage = lazy(() => import('../pages/web/NotFoundPage'));
+export const LoginPage = lazy(() => import('../pages/auth/LoginPage'));
+export const RegisterPage = lazy(() => import('../pages/auth/RegisterPage'));
+export const ForgotPasswordPage = lazy(() => import('../pages/auth/ForgotPasswordPage'));
+export const AccountInfoPage = lazy(() => import('../pages/account/AccountInfoPage'));
+export const OrderHistoryPage = lazy(() => import('../pages/account/OrderHistoryPage'));
+export const CargoTrackingPage = lazy(() => import('../pages/account/CargoTrackingPage'));
+export const AddressesPage = lazy(() => import('../pages/account/AddressesPage'));
+export const NewAddressPage = lazy(() => import('../pages/account/NewAddressPage'));
+export const FavoritesPage = lazy(() => import('../pages/account/FavoritesPage'));
+export const DashboardPage = lazy(() => import('../pages/admin/DashboardPage'));
+export const AdminOrdersPage = lazy(() => import('../pages/admin/AdminOrdersPage'));
+export const AdminProductsPage = lazy(() => import('../pages/admin/AdminProductsPage'));
+export const ProductFormPage = lazy(() => import('../pages/admin/ProductFormPage'));
+export const SellerAccountPage = lazy(() => import('../pages/admin/SellerAccountPage'));
+export const InfoPage = lazy(() => import('../pages/web/InfoPage'));
+export const FaqPage = lazy(() => import('../pages/web/FaqPage'));
+export const ContactPage = lazy(() => import('../pages/web/ContactPage'));
+export const StorePage = lazy(() => import('../pages/web/StorePage'));
+export const ForbiddenPage = lazy(() => import('../pages/web/ForbiddenPage'));
+export const ResetPasswordPage = lazy(() => import('../pages/auth/ResetPasswordPage'));
+export const OrderDetailPage = lazy(() => import('../pages/account/OrderDetailPage'));
+export const ReturnsPage = lazy(() => import('../pages/account/ReturnsPage'));
+export const PaymentMethodsPage = lazy(() => import('../pages/account/PaymentMethodsPage'));
+export const NotificationSettingsPage = lazy(() => import('../pages/account/NotificationSettingsPage'));
+export const AdminOrderDetailPage = lazy(() => import('../pages/admin/AdminOrderDetailPage'));
+export const AdminReturnsPage = lazy(() => import('../pages/admin/AdminReturnsPage'));
+export const AdminReviewsPage = lazy(() => import('../pages/admin/AdminReviewsPage'));
+export const AdminNotificationsPage = lazy(() => import('../pages/admin/AdminNotificationsPage'));

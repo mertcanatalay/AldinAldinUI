@@ -1,0 +1,454 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Ürün Yükleme ve Güncelleme — AldinAldin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#001337',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#142850',
+        'light-on-primary-container': '#7E90BE',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#241000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#422100',
+        'light-on-tertiary-container': '#B9865A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FD',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FBF8FD',
+        'light-surface-dim': '#DBD9DD',
+        'light-surface-bright': '#FBF8FD',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F7',
+        'light-surface-container': '#EFEDF1',
+        'light-surface-container-high': '#E9E7EB',
+        'light-surface-container-highest': '#E4E2E6',
+        'light-on-surface': '#1B1B1E',
+        'light-surface-variant': '#E1E2EC',
+        'light-on-surface-variant': '#44464E',
+        'light-outline': '#75777F',
+        'light-outline-variant': '#C5C6D0',
+        'light-inverse-surface': '#303033',
+        'light-inverse-on-surface': '#F2F0F4',
+        'light-inverse-primary': '#B4C6F7',
+        'dark-primary': '#B4C6F7',
+        'dark-on-primary': '#1C2F57',
+        'dark-primary-container': '#142850',
+        'dark-on-primary-container': '#7E90BE',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#F5BB8B',
+        'dark-on-tertiary': '#4B2804',
+        'dark-tertiary-container': '#422100',
+        'dark-on-tertiary-container': '#B9865A',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121316',
+        'dark-on-background': '#E4E2E6',
+        'dark-surface': '#121316',
+        'dark-surface-dim': '#121316',
+        'dark-surface-bright': '#39393C',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343438',
+        'dark-on-surface': '#E4E2E6',
+        'dark-surface-variant': '#44464E',
+        'dark-on-surface-variant': '#C5C6D0',
+        'dark-outline': '#8F9099',
+        'dark-outline-variant': '#44464E',
+        'dark-inverse-surface': '#E4E2E6',
+        'dark-inverse-on-surface': '#303033',
+        'dark-inverse-primary': '#4C5E89',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;family=Source+Sans+3:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Dark Navy Admin Sidebar -->
+    <aside aria-label="Yönetim menüsü" class="w-64 shrink-0 bg-light-primary text-light-on-primary min-h-[1024px] flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Brand -->
+        <div class="flex items-center gap-gutter-sm px-2">
+          <div class="w-9 h-9 rounded-md bg-light-primary-container flex items-center justify-center text-light-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-primary leading-tight">AldinAldin</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container">Yönetim Paneli</span>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="flex flex-col gap-1" aria-label="Admin sayfaları">
+          <a href="../admin-dashboard/AdminDashboard.html" class="flex items-center gap-gutter-sm rounded-md px-3 py-2.5 text-light-on-primary/80 hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-md">Dashboard</span>
+          </a>
+          <a href="../admin-orders/AdminOrders.html" class="flex items-center justify-between rounded-md px-3 py-2.5 text-light-on-primary/80 hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+              <span data-design-text-token="label-md">Siparişler</span>
+            </span>
+            <span data-design-text-token="body-sm" class="px-2 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-body text-body-sm tabular-nums">14</span>
+          </a>
+          <a href="../admin-products/AdminProducts.html" aria-current="page" class="flex items-center gap-gutter-sm rounded-md px-3 py-2.5 bg-light-primary-container text-light-on-primary font-label text-label-md">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inventory_2</span>
+            <span data-design-text-token="label-md">Ürünler</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Admin Profile + Storefront Link -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-on-primary/15">
+        <a href="../web-home/WebHome.html" class="flex items-center gap-gutter-sm rounded-md px-3 py-2 text-light-on-primary/80 hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+          <span data-design-text-token="label-md">Mağazayı Gör</span>
+        </a>
+        <div class="flex items-center gap-gutter-sm px-2 py-1">
+          <div class="w-9 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-md shrink-0">
+            AY
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-primary truncate">Ahmet Yılmaz</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-primary-container truncate">Mağaza Yöneticisi</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <h1 data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Ürün Yükleme ve Güncelleme</h1>
+        <div class="flex items-center gap-gutter-sm">
+          <form role="search" class="relative flex items-center w-64" onsubmit="event.preventDefault();">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" aria-label="Panelde ara" placeholder="Ürün veya SKU ara..." class="w-full rounded-full bg-light-surface-container-low border border-light-outline-variant pl-9 pr-gutter-md py-1.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+          </form>
+          <button type="button" aria-label="Bildirimler" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-secondary"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Editor Workspace -->
+      <main class="p-gutter-xl flex flex-col gap-gutter-lg max-w-[1280px] w-full">
+        <!-- Back & Mode Switcher Row -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <a href="../admin-products/AdminProducts.html" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-3.5 py-2 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+              <span data-design-text-token="label-md">Ürünlere Dön</span>
+            </a>
+            <div class="flex items-center gap-gutter-xs rounded-full bg-light-surface-container-low p-1 border border-light-outline-variant">
+              <button type="button" id="mode-edit-btn" class="rounded-full bg-light-primary text-light-on-primary px-gutter-md py-1.5 font-label text-label-md">
+                <span data-design-text-token="label-md">Ürün Güncelle</span>
+              </button>
+              <button type="button" id="mode-new-btn" class="rounded-full text-light-on-surface-variant px-gutter-md py-1.5 font-label text-label-md hover:text-light-on-surface">
+                <span data-design-text-token="label-md">Yeni Ürün Yükle</span>
+              </button>
+            </div>
+          </div>
+
+          <span id="editor-save-toast" data-design-text-token="body-sm" class="hidden rounded-full bg-light-primary text-light-on-primary px-3.5 py-1.5 font-body text-body-sm">Değişiklikler kaydedildi</span>
+        </div>
+
+        <!-- 2-Column Product Form -->
+        <form id="product-editor-form" class="grid grid-cols-12 gap-gutter-lg items-start">
+          <!-- Left Main Details (8 cols) -->
+          <div class="col-span-12 lg:col-span-8 flex flex-col gap-gutter-lg">
+            <!-- General Info -->
+            <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Temel Bilgiler</h2>
+
+              <div class="flex flex-col gap-1">
+                <label for="prod-title" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Ürün Adı</label>
+                <input id="prod-title" type="text" required value="Nordic Studio Kablosuz Kulaklık" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-1">
+                  <label for="prod-sku" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">SKU Kodu</label>
+                  <input id="prod-sku" type="text" required value="ALD-ELK-001" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="prod-brand" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Marka</label>
+                  <input id="prod-brand" type="text" value="Nordic Studio" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1">
+                <label for="prod-desc" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Ürün Açıklaması</label>
+                <textarea id="prod-desc" rows="4" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">Aktif gürültü engelleme (ANC), 40 saat pil ömrü ve yumuşak hafızalı kulak yastıkları ile gün boyu net ses deneyimi.</textarea>
+              </div>
+            </section>
+
+            <!-- Pricing & Inventory -->
+            <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Fiyatlandırma ve Stok</h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+                <div class="flex flex-col gap-1">
+                  <label for="prod-price" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Satış Fiyatı (₺)</label>
+                  <input id="prod-price" type="number" required value="2499" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="prod-compare-price" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">İndirim Öncesi (₺)</label>
+                  <input id="prod-compare-price" type="number" value="2899" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="prod-vat" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">KDV Oranı</label>
+                  <select id="prod-vat" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                    <option value="20" selected>%20</option>
+                    <option value="10">%10</option>
+                    <option value="1">%1</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-1">
+                  <label for="prod-stock" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Stok Adedi</label>
+                  <input id="prod-stock" type="number" required value="24" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="prod-min-stock" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Kritik Stok Sınırı</label>
+                  <input id="prod-min-stock" type="number" value="5" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface tabular-nums focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                </div>
+              </div>
+            </section>
+
+            <!-- Categories & Variants -->
+            <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Kategori ve Varyantlar</h2>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="flex flex-col gap-1">
+                  <label for="prod-cat" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Ana Kategori</label>
+                  <select id="prod-cat" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                    <option value="Elektronik" selected>Elektronik</option>
+                    <option value="Ev &amp; Yaşam">Ev &amp; Yaşam</option>
+                    <option value="Giyim">Giyim</option>
+                    <option value="Aksesuar">Aksesuar</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label for="prod-subcat" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Alt Kategori</label>
+                  <select id="prod-subcat" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                    <option value="Kablosuz Kulaklıklar" selected>Kablosuz Kulaklıklar</option>
+                    <option value="Akıllı Saatler">Akıllı Saatler</option>
+                    <option value="Ses Sistemleri">Ses Sistemleri</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Renk Seçenekleri</span>
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1 font-label text-label-md text-light-on-surface">Orman Yeşili</span>
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1 font-label text-label-md text-light-on-surface">Koyu Lacivert</span>
+                  <span data-design-text-token="label-md" class="inline-flex items-center gap-1 rounded-full bg-light-surface-container-low border border-light-outline-variant px-3 py-1 font-label text-label-md text-light-on-surface">Krem</span>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Right Media & Publish Column (4 cols) -->
+          <div class="col-span-12 lg:col-span-4 flex flex-col gap-gutter-lg">
+            <!-- Media Upload -->
+            <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Ürün Görselleri</h2>
+
+              <label for="img-upload-input" class="rounded-lg border-2 border-dashed border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col items-center text-center gap-gutter-xs cursor-pointer hover:border-light-primary transition-colors duration-state-change">
+                <span class="w-11 h-11 rounded-full bg-light-primary/10 text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[24px]" aria-hidden="true">cloud_upload</span>
+                </span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Görsel yüklemek için tıklayın</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">PNG veya JPG, en fazla 5 MB</span>
+                <input id="img-upload-input" type="file" accept="image/*" class="hidden">
+              </label>
+
+              <div class="grid grid-cols-3 gap-gutter-sm">
+                <div class="relative aspect-square rounded-md overflow-hidden border-2 border-light-primary bg-light-surface-container-low">
+                  <img src="images/image_1.png" alt="Kapak görseli" class="w-full h-full object-cover">
+                  <span data-design-text-token="body-sm" class="absolute bottom-1 left-1 rounded bg-light-primary text-light-on-primary px-1.5 py-0.5 font-body text-body-sm">Kapak</span>
+                </div>
+                <div class="aspect-square rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_photo_alternate</span>
+                </div>
+                <div class="aspect-square rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant">
+                  <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_photo_alternate</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- Publish Settings -->
+            <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Yayın Durumu</h2>
+
+              <div class="flex flex-col gap-1">
+                <label for="prod-status" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Görünürlük</label>
+                <select id="prod-status" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-3 py-2.5 font-body text-body-md text-light-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                  <option value="published" selected>Yayında</option>
+                  <option value="draft">Taslak</option>
+                  <option value="archived">Arşivlendi</option>
+                </select>
+              </div>
+
+              <label class="flex items-center gap-gutter-sm cursor-pointer">
+                <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Ücretsiz Kargo</span>
+              </label>
+
+              <label class="flex items-center gap-gutter-sm cursor-pointer">
+                <input type="checkbox" checked class="rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Öne Çıkanlarda Göster</span>
+              </label>
+
+              <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+                <button type="submit" id="submit-editor-btn" class="w-full rounded-full bg-light-primary text-light-on-primary py-3 px-gutter-md font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg">Ürünü Güncelle</span>
+                </button>
+                <a href="../admin-products/AdminProducts.html" class="w-full text-center rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant py-2.5 px-gutter-md font-label text-label-md hover:bg-light-surface-container-low">
+                  <span data-design-text-token="label-md">İptal Et</span>
+                </a>
+              </div>
+            </section>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const editBtn = document.getElementById('mode-edit-btn');
+      const newBtn = document.getElementById('mode-new-btn');
+      const submitBtnLabel = document.querySelector('#submit-editor-btn span');
+      const form = document.getElementById('product-editor-form');
+      const toast = document.getElementById('editor-save-toast');
+
+      function setMode(isNew) {
+        if (isNew) {
+          newBtn.className = 'rounded-full bg-light-primary text-light-on-primary px-gutter-md py-1.5 font-label text-label-md';
+          editBtn.className = 'rounded-full text-light-on-surface-variant px-gutter-md py-1.5 font-label text-label-md hover:text-light-on-surface';
+          submitBtnLabel.textContent = 'Ürünü Yayınla';
+          document.getElementById('prod-title').value = '';
+          document.getElementById('prod-sku').value = '';
+          document.getElementById('prod-brand').value = '';
+          document.getElementById('prod-desc').value = '';
+          document.getElementById('prod-price').value = '';
+          document.getElementById('prod-compare-price').value = '';
+          document.getElementById('prod-stock').value = '';
+        } else {
+          editBtn.className = 'rounded-full bg-light-primary text-light-on-primary px-gutter-md py-1.5 font-label text-label-md';
+          newBtn.className = 'rounded-full text-light-on-surface-variant px-gutter-md py-1.5 font-label text-label-md hover:text-light-on-surface';
+          submitBtnLabel.textContent = 'Ürünü Güncelle';
+          document.getElementById('prod-title').value = 'Nordic Studio Kablosuz Kulaklık';
+          document.getElementById('prod-sku').value = 'ALD-ELK-001';
+          document.getElementById('prod-brand').value = 'Nordic Studio';
+          document.getElementById('prod-desc').value = 'Aktif gürültü engelleme (ANC), 40 saat pil ömrü ve yumuşak hafızalı kulak yastıkları ile gün boyu net ses deneyimi.';
+          document.getElementById('prod-price').value = '2499';
+          document.getElementById('prod-compare-price').value = '2899';
+          document.getElementById('prod-stock').value = '24';
+        }
+      }
+
+      if (editBtn) editBtn.addEventListener('click', () => setMode(false));
+      if (newBtn) newBtn.addEventListener('click', () => setMode(true));
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          toast.classList.remove('hidden');
+          setTimeout(() => toast.classList.add('hidden'), 2500);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

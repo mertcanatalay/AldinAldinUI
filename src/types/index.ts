@@ -1,0 +1,168 @@
+export type Category = 'Elektronik' | 'Ev & Yaşam' | 'Giyim' | 'Aksesuar';
+
+export type ProductStatus = 'Yayında' | 'Kritik Stok' | 'Tükeniyor' | 'Taslak' | 'Arşivlendi';
+
+export interface ProductColor {
+  name: string;
+  hex: string;
+}
+
+export interface Product {
+  id: string;
+  name: string;
+  brand: string;
+  sku: string;
+  category: Category;
+  price: number;
+  oldPrice?: number;
+  rating: number;
+  reviewCount: number;
+  image: string;
+  stock: number;
+  status: ProductStatus;
+  freeShipping: boolean;
+  shipsToday: boolean;
+  description: string;
+  sellerId?: string;
+  sellerName?: string;
+  colors?: ProductColor[];
+  specs?: { label: string; value: string }[];
+}
+
+export type OrderStatus = 'Hazırlanıyor' | 'Kargoda' | 'Teslim Edildi' | 'İptal';
+
+export interface OrderItem {
+  productId: string;
+  name: string;
+  image: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface TrackingEvent {
+  title: string;
+  date: string;
+  location: string;
+}
+
+export interface Order {
+  orderNo: string;
+  date: string;
+  customerName: string;
+  customerEmail: string;
+  address: string;
+  items: OrderItem[];
+  total: number;
+  status: OrderStatus;
+  estimatedDelivery?: string;
+  deliveredAt?: string;
+  cargoCompany?: string;
+  trackingNo?: string;
+  trackingEvents?: TrackingEvent[];
+}
+
+export type AddressType = 'Ev' | 'İş' | 'Diğer';
+
+export interface Address {
+  id: string;
+  type: AddressType;
+  title: string;
+  fullName: string;
+  phone: string;
+  city: string;
+  district: string;
+  postalCode?: string;
+  line: string;
+  isDefault: boolean;
+}
+
+export type UserRole = 'buyer' | 'seller';
+
+export interface User {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  role: UserRole;
+}
+
+export interface CartItem {
+  product: Product;
+  quantity: number;
+  color?: string;
+}
+
+export interface Review {
+  author: string;
+  rating: number;
+  comment: string;
+}
+
+export interface Store {
+  id: string;
+  name: string;
+  description: string;
+  city: string;
+  rating: number;
+  reviewCount: number;
+  productCount: number;
+  joinedAt: string;
+  responseTime: string;
+}
+
+export type ReturnStatus = 'Talep Alındı' | 'Onaylandı' | 'Reddedildi' | 'İade Edildi';
+
+export type ReturnReason = 'Hasarlı ürün' | 'Yanlış ürün' | 'Beklentimi karşılamadı' | 'Beden / renk uymadı' | 'Diğer';
+
+export interface ReturnRequest {
+  id: string;
+  orderNo: string;
+  productId: string;
+  productName: string;
+  image: string;
+  customerName: string;
+  reason: ReturnReason;
+  note?: string;
+  amount: number;
+  status: ReturnStatus;
+  createdAt: string;
+}
+
+export interface SavedCard {
+  id: string;
+  holder: string;
+  last4: string;
+  brand: 'Visa' | 'Mastercard' | 'Troy';
+  expiry: string;
+  isDefault: boolean;
+}
+
+export type NotificationType = 'order' | 'stock' | 'review' | 'return' | 'system';
+
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  date: string;
+  read: boolean;
+  link?: string;
+}
+
+export interface ProductReview extends Review {
+  id: string;
+  productId: string;
+  productName: string;
+  image: string;
+  date: string;
+  reply?: string;
+}
+
+export interface NotificationPreferences {
+  orderEmail: boolean;
+  orderSms: boolean;
+  campaignEmail: boolean;
+  campaignSms: boolean;
+  priceAlerts: boolean;
+}

@@ -1,0 +1,104 @@
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
+import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { toast } from 'react-toastify';
+import { orderService } from '../../api/services/orderService';
+import { useAsync } from '../../hooks/useAsync';
+import PageTitle from '../../components/common/PageTitle';
+import PageLoader from '../../components/common/PageLoader';
+import EmptyState from '../../components/common/EmptyState';
+import SectionCard from '../../components/common/SectionCard';
+import StatusChip from '../../components/common/StatusChip';
+import OrderItemsCard from '../../components/order/OrderItemsCard';
+import InfoList from '../../components/order/InfoList';
+import ReturnRequestDialog from '../../components/account/ReturnRequestDialog';
+import type { OrderItem } from '../../types';
+
+export default function OrderDetailPage() {
+  const { orderNo = '' } = useParams();
+  const { data: order, setData, loading } = useAsync(() => orderService.getByNo(orderNo), [orderNo]);
+  const [returnItem, setReturnItem] = useState<OrderItem | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+
+  if (loading) return <PageLoader />;
+  if (!order) {
+    return <EmptyState icon={<ReceiptLongOutlined />} title="Sipariş bulunamadı" actionLabel="Siparişlerime Dön" actionTo="/account/orders" />;
+  }
+
+  const cancel = async () => {
+    setCancelling(true);
+    try {
+      await orderService.cancel(order.orderNo);
+      setData({ ...order, status: 'İptal' });
+      toast.success('Siparişiniz iptal edildi. Ödemeniz 3 iş günü içinde kartınıza iade edilecek.');
+      setConfirmCancel(false);
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  return (
+    <>
+      <PageTitle
+        breadcrumbs={[{ label: 'Hesabım', to: '/account' }, { label: 'Siparişlerim', to: '/account/orders' }, { label: `#${order.orderNo}` }]}
+        title={`#${order.orderNo}`}
+        meta={<StatusChip status={order.status} />}
+        action={
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            {order.status === 'Hazırlanıyor' && (
+              <Button variant="outlined" color="error" onClick={() => setConfirmCancel(true)}>Siparişi İptal Et</Button>
+            )}
+            {(order.status === 'Kargoda' || order.status === 'Hazırlanıyor') && (
+              <Button component={Link} to={`/account/orders/${order.orderNo}/tracking`} variant="contained" startIcon={<LocalShippingOutlined />}>
+                Kargo Takibi
+              </Button>
+            )}
+          </Box>
+        }
+      />
+
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 300px' }, gap: 6, alignItems: 'start' }}>
+        <OrderItemsCard
+          order={order}
+          itemAction={
+            order.status === 'Teslim Edildi'
+              ? (item) => <Button size="small" variant="outlined" color="inherit" onClick={() => setReturnItem(item)}>İade Talebi</Button>
+              : undefined
+          }
+        />
+        <Box sx={{ display: 'grid', gap: 6 }}>
+          <SectionCard title="Sipariş Bilgileri">
+            <InfoList
+              items={[
+                { label: 'Sipariş Tarihi', value: order.date },
+                { label: 'Tahmini Teslimat', value: order.status !== 'Teslim Edildi' && order.status !== 'İptal' ? order.estimatedDelivery : undefined },
+                { label: 'Teslim Tarihi', value: order.deliveredAt },
+                { label: 'Kargo Firması', value: order.cargoCompany },
+                { label: 'Takip No', value: order.trackingNo },
+              ]}
+            />
+          </SectionCard>
+          <SectionCard title="Teslimat Adresi">
+            <InfoList items={[{ label: 'Alıcı', value: order.customerName }, { label: 'Adres', value: order.address }]} />
+          </SectionCard>
+        </Box>
+      </Box>
+
+      <ReturnRequestDialog orderNo={order.orderNo} item={returnItem} onClose={() => setReturnItem(null)} />
+
+      <Dialog open={confirmCancel} onClose={() => setConfirmCancel(false)}>
+        <DialogTitle>Siparişi iptal et</DialogTitle>
+        <DialogContent>
+          <DialogContentText>#{order.orderNo} numaralı siparişinizi iptal etmek istediğinize emin misiniz? Bu işlem geri alınamaz.</DialogContentText>
+        </DialogContent>
+        <DialogActions sx={{ px: 6, pb: 5 }}>
+          <Button color="inherit" onClick={() => setConfirmCancel(false)}>Vazgeç</Button>
+          <Button variant="contained" color="error" onClick={cancel} loading={cancelling}>İptal Et</Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  );
+}

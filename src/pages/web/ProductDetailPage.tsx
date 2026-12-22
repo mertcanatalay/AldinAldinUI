@@ -1,0 +1,242 @@
+import { Box, Button, Chip, Container, IconButton, Paper, Typography } from '@mui/material';
+import Star from '@mui/icons-material/Star';
+import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined';
+import Favorite from '@mui/icons-material/Favorite';
+import FavoriteBorder from '@mui/icons-material/FavoriteBorder';
+import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined';
+import BoltOutlined from '@mui/icons-material/BoltOutlined';
+import VerifiedUserOutlined from '@mui/icons-material/VerifiedUserOutlined';
+import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
+import { useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { productService } from '../../api/services/productService';
+import { useAsync } from '../../hooks/useAsync';
+import { useShop } from '../../context/ShopContext';
+import PageLoader from '../../components/common/PageLoader';
+import PageTitle from '../../components/common/PageTitle';
+import QuantityStepper from '../../components/common/QuantityStepper';
+import EmptyState from '../../components/common/EmptyState';
+import SectionCard from '../../components/common/SectionCard';
+import { formatPrice } from '../../utils/format';
+import { colors, radius } from '../../theme/tokens';
+
+export default function ProductDetailPage() {
+  const { id = '' } = useParams();
+  const { data: product, loading } = useAsync(() => productService.getById(id), [id]);
+  const { data: reviews = [] } = useAsync(() => productService.getReviews(id), [id]);
+  const { addToCart, isFavorite, toggleFavorite } = useShop();
+
+  const [quantity, setQuantity] = useState(1);
+  const [color, setColor] = useState<string | undefined>();
+  const [activeImage, setActiveImage] = useState(0);
+
+  if (loading) return <PageLoader />;
+  if (!product)
+    return <EmptyState icon={<Inventory2Outlined />} title="Ürün bulunamadı" actionLabel="Ürünlere Dön" actionTo="/products" />;
+
+  const selectedColor = color ?? product.colors?.[0]?.name;
+  const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
+  const gallery = [product.image, product.image, product.image, product.image];
+  const fav = isFavorite(product.id);
+
+  return (
+    <Container maxWidth="lg" sx={{ py: 8 }}>
+      <PageTitle
+        breadcrumbs={[
+          { label: 'Ana Sayfa', to: '/' },
+          { label: product.category, to: `/products?category=${encodeURIComponent(product.category)}` },
+          { label: product.name },
+        ]}
+      />
+
+      <Box component="section" sx={{ display: 'grid', gap: 8, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
+        {/* Galeri */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <Paper variant="outlined" sx={{ overflow: 'hidden', bgcolor: colors.surfaceContainerLow }}>
+            <Box component="img" src={gallery[activeImage]} alt={product.name} sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover' }} />
+          </Paper>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 3 }}>
+            {gallery.map((src, i) => (
+              <Box
+                key={i}
+                component="button"
+                type="button"
+                onClick={() => setActiveImage(i)}
+                aria-label={`Görünüm ${i + 1}`}
+                sx={{
+                  p: 0,
+                  cursor: 'pointer',
+                  borderRadius: `${radius.md}px`,
+                  overflow: 'hidden',
+                  border: `2px solid ${activeImage === i ? colors.primary : colors.outlineVariant}`,
+                  bgcolor: colors.surfaceContainerLow,
+                }}
+              >
+                <Box component="img" src={src} alt="" sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover' }} />
+              </Box>
+            ))}
+          </Box>
+        </Box>
+
+        {/* Bilgi */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+            <Typography variant="subtitle2" sx={{ color: colors.secondary, textTransform: 'uppercase', letterSpacing: 1 }}>
+              {product.brand}
+            </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <Star sx={{ fontSize: 18, color: colors.secondaryContainer }} />
+              <Typography variant="subtitle1" className="tabular-nums">
+                {product.rating}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                ({product.reviewCount} değerlendirme)
+              </Typography>
+            </Box>
+          </Box>
+
+          <Typography variant="h2" component="h1">
+            {product.name}
+          </Typography>
+          {product.sellerId && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: -3 }}>
+              Satıcı:{' '}
+              <Typography component={Link} to={`/store/${product.sellerId}`} variant="subtitle2" sx={{ color: colors.primary, '&:hover': { textDecoration: 'underline' } }}>
+                {product.sellerName}
+              </Typography>
+            </Typography>
+          )}
+
+          <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
+            <Typography variant="h2" component="span" className="tabular-nums">
+              {formatPrice(product.price)}
+            </Typography>
+            {product.oldPrice && (
+              <>
+                <Typography variant="h5" component="span" color="text.secondary" sx={{ textDecoration: 'line-through' }} className="tabular-nums">
+                  {formatPrice(product.oldPrice)}
+                </Typography>
+                <Chip label={`%${discount} indirim`} size="small" sx={{ bgcolor: colors.secondaryContainer, color: colors.onSecondaryContainer }} />
+              </>
+            )}
+          </Box>
+
+          <Typography variant="body1" color="text.secondary">
+            {product.description}
+          </Typography>
+
+          {product.colors && (
+            <Box>
+              <Typography variant="subtitle1" sx={{ mb: 3 }}>
+                Renk: <Box component="span" sx={{ fontWeight: 400, color: colors.onSurfaceVariant }}>{selectedColor}</Box>
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+                {product.colors.map((c) => {
+                  const active = c.name === selectedColor;
+                  return (
+                    <Button
+                      key={c.name}
+                      variant={active ? 'contained' : 'outlined'}
+                      color={active ? 'primary' : 'inherit'}
+                      onClick={() => setColor(c.name)}
+                      startIcon={<Box sx={{ width: 14, height: 14, borderRadius: '50%', bgcolor: c.hex, border: `1px solid ${colors.outlineVariant}` }} />}
+                      sx={{ fontSize: 13 }}
+                    >
+                      {c.name}
+                    </Button>
+                  );
+                })}
+              </Box>
+            </Box>
+          )}
+
+          <Box sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
+            <QuantityStepper value={quantity} onChange={setQuantity} max={product.stock} />
+            <Button
+              variant="contained"
+              size="large"
+              startIcon={<ShoppingBagOutlined />}
+              sx={{ flex: 1 }}
+              disabled={product.stock === 0}
+              onClick={() => addToCart(product, quantity, selectedColor)}
+            >
+              Sepete Ekle
+            </Button>
+            <IconButton
+              aria-label="Favorilere ekle"
+              onClick={() => toggleFavorite(product)}
+              sx={{ width: 48, height: 48, border: `1px solid ${colors.outlineVariant}`, color: fav ? colors.error : colors.onSurface }}
+            >
+              {fav ? <Favorite /> : <FavoriteBorder />}
+            </IconButton>
+          </Box>
+
+          <Paper variant="outlined" sx={{ p: 4, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 3, bgcolor: colors.surfaceContainerLow }}>
+            {[
+              { icon: <LocalShippingOutlined />, label: 'Ücretsiz Kargo', show: product.freeShipping },
+              { icon: <BoltOutlined />, label: '24 Saatte Kargoda', show: true },
+              { icon: <VerifiedUserOutlined />, label: '2 Yıl Garanti', show: true },
+            ]
+              .filter((x) => x.show)
+              .map((x) => (
+                <Box key={x.label} sx={{ display: 'flex', alignItems: 'center', gap: 2, color: colors.primary }}>
+                  {x.icon}
+                  <Typography variant="subtitle2" color="text.primary">
+                    {x.label}
+                  </Typography>
+                </Box>
+              ))}
+          </Paper>
+        </Box>
+      </Box>
+
+      <Box component="section" sx={{ display: 'grid', gap: 6, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, mt: 10 }}>
+        {product.specs && (
+          <SectionCard title="Öne Çıkan Özellikler">
+            {product.specs.map((s) => (
+              <Box
+                key={s.label}
+                sx={{ display: 'flex', justifyContent: 'space-between', py: 3, borderBottom: `1px solid ${colors.outlineVariant}`, '&:last-child': { border: 0 } }}
+              >
+                <Typography variant="body2" color="text.secondary">
+                  {s.label}
+                </Typography>
+                <Typography variant="subtitle1">{s.value}</Typography>
+              </Box>
+            ))}
+          </SectionCard>
+        )}
+        <SectionCard
+          title="Müşteri Yorumları"
+          action={
+            <Typography variant="body2" color="text.secondary">
+              {product.reviewCount} yorum
+            </Typography>
+          }
+        >
+          {reviews.length === 0 && (
+            <Typography variant="body2" color="text.secondary">
+              Henüz yorum yapılmamış.
+            </Typography>
+          )}
+          {reviews.map((r) => (
+            <Box key={r.author} sx={{ p: 4, borderRadius: `${radius.md}px`, bgcolor: colors.surfaceContainerLow }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+                <Typography variant="subtitle1">{r.author}</Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Star sx={{ fontSize: 16, color: colors.secondaryContainer }} />
+                  <Typography variant="subtitle2" className="tabular-nums">
+                    {r.rating.toFixed(1).replace('.', ',')} / 5
+                  </Typography>
+                </Box>
+              </Box>
+              <Typography variant="body2" color="text.secondary">
+                {r.comment}
+              </Typography>
+            </Box>
+          ))}
+        </SectionCard>
+      </Box>
+    </Container>
+  );
+}

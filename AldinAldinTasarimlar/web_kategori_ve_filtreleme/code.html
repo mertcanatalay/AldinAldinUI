@@ -1,0 +1,700 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kategori ve Filtreleme — AldinAldin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#001337',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#142850',
+        'light-on-primary-container': '#7E90BE',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FE932C',
+        'light-on-secondary-container': '#663500',
+        'light-tertiary': '#241000',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#422100',
+        'light-on-tertiary-container': '#B9865A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FD',
+        'light-on-background': '#1B1B1E',
+        'light-surface': '#FBF8FD',
+        'light-surface-dim': '#DBD9DD',
+        'light-surface-bright': '#FBF8FD',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3F7',
+        'light-surface-container': '#EFEDF1',
+        'light-surface-container-high': '#E9E7EB',
+        'light-surface-container-highest': '#E4E2E6',
+        'light-on-surface': '#1B1B1E',
+        'light-surface-variant': '#E1E2EC',
+        'light-on-surface-variant': '#44464E',
+        'light-outline': '#75777F',
+        'light-outline-variant': '#C5C6D0',
+        'light-inverse-surface': '#303033',
+        'light-inverse-on-surface': '#F2F0F4',
+        'light-inverse-primary': '#B4C6F7',
+        'dark-primary': '#B4C6F7',
+        'dark-on-primary': '#1C2F57',
+        'dark-primary-container': '#142850',
+        'dark-on-primary-container': '#7E90BE',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#D97707',
+        'dark-on-secondary-container': '#3C1C00',
+        'dark-tertiary': '#F5BB8B',
+        'dark-on-tertiary': '#4B2804',
+        'dark-tertiary-container': '#422100',
+        'dark-on-tertiary-container': '#B9865A',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121316',
+        'dark-on-background': '#E4E2E6',
+        'dark-surface': '#121316',
+        'dark-surface-dim': '#121316',
+        'dark-surface-bright': '#39393C',
+        'dark-surface-container-lowest': '#0D0E11',
+        'dark-surface-container-low': '#1B1B1E',
+        'dark-surface-container': '#1F1F22',
+        'dark-surface-container-high': '#292A2D',
+        'dark-surface-container-highest': '#343438',
+        'dark-on-surface': '#E4E2E6',
+        'dark-surface-variant': '#44464E',
+        'dark-on-surface-variant': '#C5C6D0',
+        'dark-outline': '#8F9099',
+        'dark-outline-variant': '#44464E',
+        'dark-inverse-surface': '#E4E2E6',
+        'dark-inverse-on-surface': '#303033',
+        'dark-inverse-primary': '#4C5E89',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;family=Source+Sans+3:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Web Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1280px] mx-auto px-gutter-xl h-20 flex items-center justify-between gap-gutter-xl">
+        <a href="../web-home/WebHome.html" class="flex items-center gap-gutter-sm shrink-0">
+          <div class="w-10 h-10 rounded-md bg-light-primary flex items-center justify-center text-light-on-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shopping_bag</span>
+          </div>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tracking-tight">AldinAldin</span>
+        </a>
+
+        <nav aria-label="Ana kategoriler" class="hidden lg:flex items-center gap-gutter-lg shrink-0">
+          <a href="../web-home/WebHome.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary py-1 whitespace-nowrap">Keşfet</a>
+          <a href="../web-product-listing/WebProductListing.html" aria-current="page" data-design-text-token="label-md" class="font-label text-label-md text-light-primary border-b-2 border-light-primary py-1 whitespace-nowrap">Elektronik</a>
+          <a href="../web-product-listing/WebProductListing.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary py-1 whitespace-nowrap">Ev &amp; Yaşam</a>
+          <a href="../web-product-listing/WebProductListing.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary py-1 whitespace-nowrap">Giyim</a>
+          <a href="../web-product-listing/WebProductListing.html" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant hover:text-light-primary py-1 whitespace-nowrap">Aksesuar</a>
+        </nav>
+
+        <form role="search" class="relative flex items-center flex-1 max-w-md" onsubmit="event.preventDefault();">
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant absolute left-3.5 pointer-events-none" aria-hidden="true">search</span>
+          <input id="listing-search" type="search" aria-label="Ürün, marka veya kategori ara" placeholder="Ürün, marka veya kategori ara..." class="w-full rounded-full bg-light-surface-container-low border border-light-outline-variant pl-11 pr-gutter-md py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+        </form>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../web-favorites/WebFavorites.html" aria-label="Favorilerim" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite</span>
+          </a>
+          <a href="../web-cart/WebCart.html" aria-label="Sepetim (2 ürün)" class="relative inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant px-gutter-md h-10 hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">shopping_cart</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Sepet</span>
+            <span id="listing-cart-badge" data-design-text-token="body-sm" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-secondary text-light-on-secondary font-body text-body-sm tabular-nums">2</span>
+          </a>
+          <a href="../web-account/WebAccount.html" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-primary text-light-on-primary px-gutter-md h-10 font-label text-label-md hover:bg-light-primary-container whitespace-nowrap">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-md">Hesabım</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Filter & Catalog Workspace -->
+    <main class="max-w-[1280px] w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-lg flex-1">
+      <!-- Breadcrumb, Title & Sort Bar -->
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+        <div class="flex flex-col gap-1">
+          <nav aria-label="Sayfa yolu" class="flex items-center gap-1.5 font-body text-body-sm text-light-on-surface-variant">
+            <a href="../web-home/WebHome.html" class="hover:text-light-primary">Ana Sayfa</a>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="body-sm" class="text-light-on-surface">Ürün Kataloğu</span>
+          </nav>
+          <div class="flex items-baseline gap-gutter-md">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Tüm Ürünler</h1>
+            <span id="listing-count" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">6 ürün</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <label for="listing-sort" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Sıralama:</label>
+          <select id="listing-sort" class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2 pr-8 font-label text-label-md text-light-on-surface focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            <option value="featured">Önerilen</option>
+            <option value="price-asc">Fiyat: Düşükten Yükseğe</option>
+            <option value="price-desc">Fiyat: Yüksekten Düşüğe</option>
+            <option value="rating-desc">En Çok Değerlendirilen</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Active Filter Chips Strip -->
+      <div id="active-filters-bar" class="flex flex-wrap items-center gap-gutter-xs">
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant mr-1">Aktif filtreler:</span>
+        <span class="inline-flex items-center gap-1 rounded-full bg-light-primary/10 text-light-primary px-3 py-1 font-body text-body-sm">
+          Ücretsiz Kargo
+        </span>
+        <span class="inline-flex items-center gap-1 rounded-full bg-light-primary/10 text-light-primary px-3 py-1 font-body text-body-sm">
+          Stokta Var
+        </span>
+        <button id="clear-all-top" type="button" class="font-label text-label-md text-light-primary hover:underline ml-2">
+          <span data-design-text-token="label-md">Tümünü Temizle</span>
+        </button>
+      </div>
+
+      <!-- 2-Pane Filter Sidebar + Product Grid -->
+      <div class="grid grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left Filter Sidebar (3 cols) -->
+        <aside aria-label="Ürün filtreleri" class="col-span-12 lg:col-span-3 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-lg">
+          <!-- Category Filter -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Kategoriler</h2>
+            <div class="flex flex-col gap-1" role="radiogroup" aria-label="Kategori seçimi">
+              <button type="button" data-category="Tümü" aria-pressed="true" class="filter-cat-btn flex items-center justify-between rounded-md px-3 py-2 bg-light-primary text-light-on-primary font-label text-label-md">
+                <span data-design-text-token="label-md">Tümü</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">6</span>
+              </button>
+              <button type="button" data-category="Elektronik" aria-pressed="false" class="filter-cat-btn flex items-center justify-between rounded-md px-3 py-2 text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">
+                <span data-design-text-token="label-md">Elektronik</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">2</span>
+              </button>
+              <button type="button" data-category="Ev &amp; Yaşam" aria-pressed="false" class="filter-cat-btn flex items-center justify-between rounded-md px-3 py-2 text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">
+                <span data-design-text-token="label-md">Ev &amp; Yaşam</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">2</span>
+              </button>
+              <button type="button" data-category="Giyim" aria-pressed="false" class="filter-cat-btn flex items-center justify-between rounded-md px-3 py-2 text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">
+                <span data-design-text-token="label-md">Giyim</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">1</span>
+              </button>
+              <button type="button" data-category="Aksesuar" aria-pressed="false" class="filter-cat-btn flex items-center justify-between rounded-md px-3 py-2 text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">
+                <span data-design-text-token="label-md">Aksesuar</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">1</span>
+              </button>
+            </div>
+          </div>
+
+          <hr class="border-light-outline-variant/70">
+
+          <!-- Price Range -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Fiyat Aralığı</h2>
+            <div class="grid grid-cols-2 gap-gutter-xs">
+              <input id="min-price-input" type="number" inputmode="numeric" placeholder="En az (₺)" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-2.5 py-2 font-body text-body-sm text-light-on-surface tabular-nums placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <input id="max-price-input" type="number" inputmode="numeric" placeholder="En çok (₺)" class="w-full rounded-md bg-light-surface-container-low border border-light-outline-variant px-2.5 py-2 font-body text-body-sm text-light-on-surface tabular-nums placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-min="0" data-max="1500" class="price-quick-pill rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant px-2.5 py-1 font-body text-body-sm hover:border-light-primary">
+                0 – 1.500 ₺
+              </button>
+              <button type="button" data-min="1500" data-max="3000" class="price-quick-pill rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant px-2.5 py-1 font-body text-body-sm hover:border-light-primary">
+                1.500 – 3.000 ₺
+              </button>
+              <button type="button" data-min="3000" data-max class="price-quick-pill rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant px-2.5 py-1 font-body text-body-sm hover:border-light-primary">
+                3.000 ₺+
+              </button>
+            </div>
+          </div>
+
+          <hr class="border-light-outline-variant/70">
+
+          <!-- Brand Filter -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Marka</h2>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" value="Nordic Audio" class="brand-filter rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Nordic Audio</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" value="Barista Pro" class="brand-filter rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Barista Pro</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" value="Terra" class="brand-filter rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Terra</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" value="Aldin Home" class="brand-filter rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Aldin Home</span>
+            </label>
+          </div>
+
+          <hr class="border-light-outline-variant/70">
+
+          <!-- Rating Filter -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Değerlendirme</h2>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" value="4.8" class="rating-filter rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <span class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface">
+                <span class="material-symbols-outlined text-[16px] text-light-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                4.8 ve üzeri
+              </span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" value="4.5" class="rating-filter rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <span class="inline-flex items-center gap-1 font-body text-body-md text-light-on-surface">
+                <span class="material-symbols-outlined text-[16px] text-light-secondary" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                4.5 ve üzeri
+              </span>
+            </label>
+          </div>
+
+          <hr class="border-light-outline-variant/70">
+
+          <!-- Delivery & Stock -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Teslimat ve Stok</h2>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input id="filter-free-shipping" type="checkbox" checked class="rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Ücretsiz Kargo</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input id="filter-in-stock" type="checkbox" checked class="rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Sadece Stokta Olanlar</span>
+            </label>
+            <label class="flex items-center gap-gutter-sm cursor-pointer">
+              <input id="filter-same-day" type="checkbox" class="rounded border-light-outline text-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus:outline-none">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Bugün Kargoda</span>
+            </label>
+          </div>
+
+          <button id="reset-filters-btn" type="button" class="w-full rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant py-2.5 font-label text-label-md hover:bg-light-surface-container">
+            <span data-design-text-token="label-md">Filtreleri Temizle</span>
+          </button>
+        </aside>
+
+        <!-- Right 3-Column Product Grid (9 cols) -->
+        <div id="listing-grid" class="col-span-12 lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- Product 1 -->
+          <article data-category="Elektronik" data-brand="Nordic Audio" data-title="Nordic Studio Kablosuz Kulaklık" data-price="2499" data-rating="4.8" class="listing-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm hover:border-light-primary transition-colors duration-state-change">
+            <a href="../web-product-detail/WebProductDetail.html" class="relative w-full aspect-square rounded-md bg-light-surface-container-low overflow-hidden block">
+              <img src="images/image_1.png" alt="Nordic Studio Kablosuz Kulaklık" class="w-full h-full object-cover">
+              <button type="button" aria-label="Favorilere ekle" onclick="event.preventDefault(); event.stopPropagation();" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </a>
+            <div class="flex flex-col justify-between flex-1 gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Elektronik</span>
+                  <span class="inline-flex items-center gap-0.5 text-light-secondary">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface tabular-nums">4.8</span>
+                  </span>
+                </div>
+                <a href="../web-product-detail/WebProductDetail.html">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Nordic Studio Kablosuz Kulaklık</h3>
+                </a>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">₺2.499</span>
+                <button type="button" class="add-cart-btn rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2 font-label text-label-md hover:bg-light-primary-container">
+                  <span data-design-text-token="label-md">Sepete Ekle</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 2 -->
+          <article data-category="Ev &amp; Yaşam" data-brand="Barista Pro" data-title="Barista Mini Espresso Makinesi" data-price="4850" data-rating="4.9" class="listing-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm hover:border-light-primary transition-colors duration-state-change">
+            <a href="../web-product-detail/WebProductDetail.html" class="relative w-full aspect-square rounded-md bg-light-surface-container-low overflow-hidden block">
+              <img src="images/image_2.png" alt="Barista Mini Espresso Makinesi" class="w-full h-full object-cover">
+              <button type="button" aria-label="Favorilere ekle" onclick="event.preventDefault(); event.stopPropagation();" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </a>
+            <div class="flex flex-col justify-between flex-1 gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ev &amp; Yaşam</span>
+                  <span class="inline-flex items-center gap-0.5 text-light-secondary">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface tabular-nums">4.9</span>
+                  </span>
+                </div>
+                <a href="../web-product-detail/WebProductDetail.html">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Barista Mini Espresso Makinesi</h3>
+                </a>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">₺4.850</span>
+                <button type="button" class="add-cart-btn rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2 font-label text-label-md hover:bg-light-primary-container">
+                  <span data-design-text-token="label-md">Sepete Ekle</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 3 -->
+          <article data-category="Giyim" data-brand="Terra" data-title="Terra Günlük Yürüyüş Ayakkabısı" data-price="1890" data-rating="4.7" class="listing-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm hover:border-light-primary transition-colors duration-state-change">
+            <a href="../web-product-detail/WebProductDetail.html" class="relative w-full aspect-square rounded-md bg-light-surface-container-low overflow-hidden block">
+              <img src="images/image_3.png" alt="Terra Günlük Yürüyüş Ayakkabısı" class="w-full h-full object-cover">
+              <button type="button" aria-label="Favorilere ekle" onclick="event.preventDefault(); event.stopPropagation();" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </a>
+            <div class="flex flex-col justify-between flex-1 gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Giyim</span>
+                  <span class="inline-flex items-center gap-0.5 text-light-secondary">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface tabular-nums">4.7</span>
+                  </span>
+                </div>
+                <a href="../web-product-detail/WebProductDetail.html">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Terra Günlük Yürüyüş Ayakkabısı</h3>
+                </a>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">₺1.890</span>
+                <button type="button" class="add-cart-btn rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2 font-label text-label-md hover:bg-light-primary-container">
+                  <span data-design-text-token="label-md">Sepete Ekle</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 4 -->
+          <article data-category="Ev &amp; Yaşam" data-brand="Aldin Home" data-title="Seramik Keten Masa Lambası" data-price="980" data-rating="4.6" class="listing-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm hover:border-light-primary transition-colors duration-state-change">
+            <a href="../web-product-detail/WebProductDetail.html" class="relative w-full aspect-square rounded-md bg-light-surface-container-low overflow-hidden block">
+              <img src="images/image_4.png" alt="Seramik Keten Masa Lambası" class="w-full h-full object-cover">
+              <button type="button" aria-label="Favorilere ekle" onclick="event.preventDefault(); event.stopPropagation();" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </a>
+            <div class="flex flex-col justify-between flex-1 gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ev &amp; Yaşam</span>
+                  <span class="inline-flex items-center gap-0.5 text-light-secondary">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface tabular-nums">4.6</span>
+                  </span>
+                </div>
+                <a href="../web-product-detail/WebProductDetail.html">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Seramik Keten Masa Lambası</h3>
+                </a>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">₺980</span>
+                <button type="button" class="add-cart-btn rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2 font-label text-label-md hover:bg-light-primary-container">
+                  <span data-design-text-token="label-md">Sepete Ekle</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 5 -->
+          <article data-category="Elektronik" data-brand="Nordic Audio" data-title="Titanyum Akıllı Saat S2" data-price="3690" data-rating="4.9" class="listing-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm hover:border-light-primary transition-colors duration-state-change">
+            <a href="../web-product-detail/WebProductDetail.html" class="relative w-full aspect-square rounded-md bg-light-surface-container-low overflow-hidden block">
+              <img src="images/image_5.png" alt="Titanyum Akıllı Saat S2" class="w-full h-full object-cover">
+              <button type="button" aria-label="Favorilere ekle" onclick="event.preventDefault(); event.stopPropagation();" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </a>
+            <div class="flex flex-col justify-between flex-1 gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Elektronik</span>
+                  <span class="inline-flex items-center gap-0.5 text-light-secondary">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface tabular-nums">4.9</span>
+                  </span>
+                </div>
+                <a href="../web-product-detail/WebProductDetail.html">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Titanyum Akıllı Saat S2</h3>
+                </a>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">₺3.690</span>
+                <button type="button" class="add-cart-btn rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2 font-label text-label-md hover:bg-light-primary-container">
+                  <span data-design-text-token="label-md">Sepete Ekle</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Product 6 -->
+          <article data-category="Aksesuar" data-brand="Terra" data-title="Minimalist Kanvas Sırt Çantası" data-price="1240" data-rating="4.5" class="listing-card h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm hover:border-light-primary transition-colors duration-state-change">
+            <a href="../web-product-detail/WebProductDetail.html" class="relative w-full aspect-square rounded-md bg-light-surface-container-low overflow-hidden block">
+              <img src="images/image_6.png" alt="Minimalist Kanvas Sırt Çantası" class="w-full h-full object-cover">
+              <button type="button" aria-label="Favorilere ekle" onclick="event.preventDefault(); event.stopPropagation();" class="absolute top-2.5 right-2.5 w-9 h-9 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant hover:text-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </a>
+            <div class="flex flex-col justify-between flex-1 gap-gutter-sm">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Aksesuar</span>
+                  <span class="inline-flex items-center gap-0.5 text-light-secondary">
+                    <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface tabular-nums">4.5</span>
+                  </span>
+                </div>
+                <a href="../web-product-detail/WebProductDetail.html">
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Minimalist Kanvas Sırt Çantası</h3>
+                </a>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">₺1.240</span>
+                <button type="button" class="add-cart-btn rounded-full bg-light-primary text-light-on-primary px-gutter-md py-2 font-label text-label-md hover:bg-light-primary-container">
+                  <span data-design-text-token="label-md">Sepete Ekle</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <!-- Web Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-lowest mt-auto">
+      <div class="max-w-[1280px] mx-auto px-gutter-xl py-section grid grid-cols-1 md:grid-cols-4 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded-md bg-light-primary flex items-center justify-center text-light-on-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+            </div>
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface">AldinAldin</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+            Günlük yaşam için özenle seçilmiş ürünler ve hızlı teslimat deneyimi.
+          </p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h4 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface mb-1">Kategoriler</h4>
+          <a href="../web-product-listing/WebProductListing.html" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Elektronik</a>
+          <a href="../web-product-listing/WebProductListing.html" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Ev &amp; Yaşam</a>
+          <a href="../web-product-listing/WebProductListing.html" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Giyim &amp; Aksesuar</a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h4 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface mb-1">Müşteri Hizmetleri</h4>
+          <a href="../web-order-tracking/WebOrderTracking.html" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Sipariş Takibi</a>
+          <a href="../web-addresses/WebAddresses.html" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Teslimat Koşulları</a>
+          <a href="../web-account/WebAccount.html" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">İade ve Değişim</a>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h4 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface mb-1">Hesabım</h4>
+          <a href="../web-login/WebLogin.html" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Giriş Yap</a>
+          <a href="../web-register/WebRegister.html" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Kayıt Ol</a>
+          <a href="../web-cart/WebCart.html" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary">Sepetim</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const catBtns = document.querySelectorAll('.filter-cat-btn');
+      const brandChecks = document.querySelectorAll('.brand-filter');
+      const ratingChecks = document.querySelectorAll('.rating-filter');
+      const minInput = document.getElementById('min-price-input');
+      const maxInput = document.getElementById('max-price-input');
+      const quickPills = document.querySelectorAll('.price-quick-pill');
+      const sortSelect = document.getElementById('listing-sort');
+      const searchInput = document.getElementById('listing-search');
+      const grid = document.getElementById('listing-grid');
+      const countEl = document.getElementById('listing-count');
+      const resetBtn = document.getElementById('reset-filters-btn');
+      const clearTopBtn = document.getElementById('clear-all-top');
+      const cartBadge = document.getElementById('listing-cart-badge');
+
+      let activeCategory = 'Tümü';
+      let cartCount = 2;
+
+      function applyFilters() {
+        const cards = Array.from(document.querySelectorAll('.listing-card'));
+        const selectedBrands = Array.from(brandChecks).filter(c => c.checked).map(c => c.value);
+        const minRating = Math.max(0, ...Array.from(ratingChecks).filter(c => c.checked).map(c => parseFloat(c.value)));
+        const minPrice = minInput && minInput.value ? parseFloat(minInput.value) : 0;
+        const maxPrice = maxInput && maxInput.value ? parseFloat(maxInput.value) : Infinity;
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+        let visible = [];
+        cards.forEach(function (card) {
+          const cat = card.getAttribute('data-category');
+          const brand = card.getAttribute('data-brand');
+          const title = (card.getAttribute('data-title') || '').toLowerCase();
+          const price = parseFloat(card.getAttribute('data-price') || '0');
+          const rating = parseFloat(card.getAttribute('data-rating') || '0');
+
+          const matchCat = activeCategory === 'Tümü' || cat === activeCategory;
+          const matchBrand = selectedBrands.length === 0 || selectedBrands.includes(brand);
+          const matchRating = rating >= minRating;
+          const matchPrice = price >= minPrice && price <= maxPrice;
+          const matchSearch = !query || title.includes(query) || cat.toLowerCase().includes(query) || brand.toLowerCase().includes(query);
+
+          if (matchCat && matchBrand && matchRating && matchPrice && matchSearch) {
+            card.classList.remove('hidden');
+            visible.push(card);
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        const sortVal = sortSelect ? sortSelect.value : 'featured';
+        if (sortVal === 'price-asc') {
+          visible.sort((a, b) => parseFloat(a.dataset.price) - parseFloat(b.dataset.price));
+        } else if (sortVal === 'price-desc') {
+          visible.sort((a, b) => parseFloat(b.dataset.price) - parseFloat(a.dataset.price));
+        } else if (sortVal === 'rating-desc') {
+          visible.sort((a, b) => parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating));
+        }
+        visible.forEach(c => grid.appendChild(c));
+
+        if (countEl) countEl.textContent = visible.length + ' ürün';
+      }
+
+      catBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCategory = btn.getAttribute('data-category') || 'Tümü';
+          catBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', 'false');
+            b.classList.remove('bg-light-primary', 'text-light-on-primary');
+            b.classList.add('text-light-on-surface', 'hover:bg-light-surface-container-low');
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.classList.add('bg-light-primary', 'text-light-on-primary');
+          btn.classList.remove('text-light-on-surface', 'hover:bg-light-surface-container-low');
+          applyFilters();
+        });
+      });
+
+      quickPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          if (minInput) minInput.value = pill.getAttribute('data-min') || '';
+          if (maxInput) maxInput.value = pill.getAttribute('data-max') || '';
+          applyFilters();
+        });
+      });
+
+      [minInput, maxInput, sortSelect, searchInput].forEach(function (el) {
+        if (el) el.addEventListener('input', applyFilters);
+      });
+      brandChecks.forEach(c => c.addEventListener('change', applyFilters));
+      ratingChecks.forEach(c => c.addEventListener('change', applyFilters));
+
+      function resetAll() {
+        activeCategory = 'Tümü';
+        catBtns.forEach(function (b, idx) {
+          b.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+          b.classList.toggle('bg-light-primary', idx === 0);
+          b.classList.toggle('text-light-on-primary', idx === 0);
+          b.classList.toggle('text-light-on-surface', idx !== 0);
+        });
+        brandChecks.forEach(c => { c.checked = false; });
+        ratingChecks.forEach(c => { c.checked = false; });
+        if (minInput) minInput.value = '';
+        if (maxInput) maxInput.value = '';
+        if (searchInput) searchInput.value = '';
+        if (sortSelect) sortSelect.value = 'featured';
+        applyFilters();
+      }
+
+      if (resetBtn) resetBtn.addEventListener('click', resetAll);
+      if (clearTopBtn) clearTopBtn.addEventListener('click', resetAll);
+
+      document.querySelectorAll('.add-cart-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          cartCount += 1;
+          if (cartBadge) cartBadge.textContent = String(cartCount);
+          const span = btn.querySelector('span');
+          if (span) {
+            span.textContent = 'Eklendi';
+            setTimeout(() => { span.textContent = 'Sepete Ekle'; }, 1200);
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

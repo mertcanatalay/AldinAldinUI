@@ -1,0 +1,80 @@
+import { Box, Button, Paper, Typography } from '@mui/material';
+import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined';
+import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined';
+import Inventory2Outlined from '@mui/icons-material/Inventory2Outlined';
+import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
+import AssignmentReturnOutlined from '@mui/icons-material/AssignmentReturnOutlined';
+import InfoOutlined from '@mui/icons-material/InfoOutlined';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { notificationService } from '../../api/services/notificationService';
+import { useAsync } from '../../hooks/useAsync';
+import AdminTopbar from '../../components/layout/AdminTopbar';
+import PageLoader from '../../components/common/PageLoader';
+import EmptyState from '../../components/common/EmptyState';
+import type { NotificationType } from '../../types';
+import { colors, radius } from '../../theme/tokens';
+
+const ICONS: Record<NotificationType, ReactNode> = {
+  order: <ShoppingBagOutlined />,
+  stock: <Inventory2Outlined />,
+  review: <RateReviewOutlined />,
+  return: <AssignmentReturnOutlined />,
+  system: <InfoOutlined />,
+};
+
+export default function AdminNotificationsPage() {
+  const { data: items = [], setData, loading } = useAsync(() => notificationService.getSellerNotifications());
+  const unread = items.filter((n) => !n.read).length;
+
+  const markAllRead = async () => {
+    await notificationService.markAllRead();
+    setData(items.map((n) => ({ ...n, read: true })));
+  };
+
+  return (
+    <>
+      <AdminTopbar title="Bildirimler" />
+      <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 880 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Typography variant="body2" color="text.secondary">{unread > 0 ? `${unread} okunmamış bildirim` : 'Tüm bildirimler okundu'}</Typography>
+          <Button sx={{ ml: 'auto' }} onClick={markAllRead} disabled={unread === 0}>Tümünü okundu işaretle</Button>
+        </Box>
+        {loading ? (
+          <PageLoader />
+        ) : items.length === 0 ? (
+          <EmptyState icon={<NotificationsNoneOutlined />} title="Bildiriminiz yok" />
+        ) : (
+          <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
+            {items.map((n, i) => (
+              <Box
+                key={n.id}
+                component={n.link ? Link : 'div'}
+                to={n.link}
+                onClick={() => !n.read && setData(items.map((x) => (x.id === n.id ? { ...x, read: true } : x)))}
+                sx={{
+                  display: 'flex',
+                  gap: 4,
+                  p: 5,
+                  borderTop: i ? `1px solid ${colors.outlineVariant}` : 0,
+                  bgcolor: n.read ? 'transparent' : colors.surfaceContainerLow,
+                  '&:hover': n.link ? { bgcolor: colors.surfaceContainerHigh } : undefined,
+                }}
+              >
+                <Box sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: `${radius.md}px`, display: 'grid', placeItems: 'center', bgcolor: colors.surfaceContainerLowest, color: colors.primary, border: `1px solid ${colors.outlineVariant}` }}>
+                  {ICONS[n.type]}
+                </Box>
+                <Box sx={{ flex: 1 }}>
+                  <Typography variant="subtitle1">{n.title}</Typography>
+                  <Typography variant="body2" color="text.secondary">{n.message}</Typography>
+                  <Typography variant="caption" color="text.secondary">{n.date}</Typography>
+                </Box>
+                {!n.read && <Box aria-label="Okunmadı" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: colors.secondary, mt: 2 }} />}
+              </Box>
+            ))}
+          </Paper>
+        )}
+      </Box>
+    </>
+  );
+}
