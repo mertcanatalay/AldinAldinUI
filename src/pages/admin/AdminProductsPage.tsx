@@ -5,6 +5,7 @@ import DeleteOutline from '@mui/icons-material/DeleteOutlineOutlined';
 import Close from '@mui/icons-material/Close';
 import { MaterialReactTable, useMaterialReactTable, type MRT_ColumnDef } from 'material-react-table';
 import { MRT_Localization_TR } from 'material-react-table/locales/tr';
+import AddPhotoAlternateOutlined from '@mui/icons-material/AddPhotoAlternateOutlined';
 import { useMemo, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
@@ -16,15 +17,9 @@ import type { Category, Product } from '../../types';
 import { CATEGORIES } from '../../utils/constants';
 import { formatPrice } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
+import { useImageUpload } from '../../hooks/useImageUpload';
+import { IMAGE_ACCEPT } from '../../api/services/fileService';
 
-const IMAGE_OPTIONS = [
-  { label: 'Kulaklık Görseli', value: '/images/products/kulaklik.png' },
-  { label: 'Akıllı Saat Görseli', value: '/images/products/saat.png' },
-  { label: 'Kahve Makinesi Görseli', value: '/images/products/espresso.png' },
-  { label: 'Sırt Çantası Görseli', value: '/images/products/canta.png' },
-  { label: 'Ayakkabı Görseli', value: '/images/products/ayakkabi.png' },
-  { label: 'Masa Lambası Görseli', value: '/images/products/lamba.png' },
-];
 
 export default function AdminProductsPage() {
   const navigate = useNavigate();
@@ -108,8 +103,16 @@ export default function AdminProductsPage() {
     ),
   });
 
+  // Hızlı ekleme penceresindeki fotoğraf (seçilince SFTP'ye yüklenir)
+  const [quickImage, setQuickImage] = useState('');
+  const { upload: uploadQuickImage, uploading } = useImageUpload('products', setQuickImage);
+
   const createProduct = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!quickImage) {
+      toast.warn('Lütfen ürün fotoğrafı yükleyin');
+      return;
+    }
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
     const stock = Number(f.stock);
     const created = await productService.create({
@@ -119,7 +122,7 @@ export default function AdminProductsPage() {
       category: f.category as Category,
       price: Number(f.price),
       stock,
-      image: f.image!,
+      image: quickImage,
       description: f.description!,
       rating: 0,
       reviewCount: 0,
@@ -129,6 +132,7 @@ export default function AdminProductsPage() {
     });
     setData([created, ...products]);
     setDialogOpen(false);
+    setQuickImage('');
     toast.success('Ürün kaydedildi');
   };
 
@@ -186,11 +190,25 @@ export default function AdminProductsPage() {
               <TextField name="sku" label="SKU Kodu" required placeholder="ALD-ELK-045" />
               <TextField name="price" label="Fiyat (₺)" type="number" required placeholder="1999" />
               <TextField name="stock" label="Stok Adedi" type="number" required placeholder="25" />
-              <TextField name="image" label="Ürün Görseli" select defaultValue={IMAGE_OPTIONS[0]!.value} sx={{ gridColumn: 'span 2' }}>
-                {IMAGE_OPTIONS.map((o) => (
-                  <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>
-                ))}
-              </TextField>
+              <Button
+                component="label"
+                variant="outlined"
+                color="inherit"
+                loading={uploading}
+                startIcon={quickImage ? <Box component="img" src={quickImage} alt="" sx={{ width: 32, height: 32, borderRadius: 1, objectFit: 'cover' }} /> : <AddPhotoAlternateOutlined />}
+                sx={{ gridColumn: 'span 2', borderStyle: 'dashed', minHeight: 56, justifyContent: 'flex-start' }}
+              >
+                {quickImage ? 'Fotoğraf yüklendi · değiştirmek için tıklayın' : 'Ürün fotoğrafı yükleyin (JPG, PNG, WEBP · en fazla 5 MB)'}
+                <input
+                  hidden
+                  type="file"
+                  accept={IMAGE_ACCEPT}
+                  onChange={(e) => {
+                    void uploadQuickImage(e.target.files?.[0]);
+                    e.target.value = '';
+                  }}
+                />
+              </Button>
               <TextField name="description" label="Açıklama" required multiline minRows={3} sx={{ gridColumn: 'span 2' }} />
             </Paper>
           </DialogContent>
@@ -198,7 +216,7 @@ export default function AdminProductsPage() {
             <Button variant="outlined" color="inherit" onClick={() => setDialogOpen(false)}>
               Vazgeç
             </Button>
-            <Button type="submit" variant="contained">
+            <Button type="submit" variant="contained" disabled={uploading}>
               Ürünü Kaydet
             </Button>
           </DialogActions>

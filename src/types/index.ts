@@ -112,6 +112,7 @@ export interface Store {
   productCount: number;
   joinedAt: string;
   responseTime: string;
+  logoUrl?: string;
 }
 
 export type ReturnStatus = 'Talep Alındı' | 'Onaylandı' | 'Reddedildi' | 'İade Edildi';
@@ -187,6 +188,7 @@ export interface SellerStore {
   id: string;
   name: string;
   description?: string;
+  logoUrl?: string;
   storeType?: string;
   website?: string;
   city: string;

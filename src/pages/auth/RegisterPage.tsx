@@ -6,6 +6,8 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 import { authService } from '../../api/services/authService';
+import { checkImage, fileService, IMAGE_ACCEPT } from '../../api/services/fileService';
+import { storeService } from '../../api/services/storeService';
 import { colors, motion, radius } from '../../theme/tokens';
 import CityDistrictFields from '../../components/form/CityDistrictFields';
 
@@ -66,12 +68,24 @@ export default function RegisterPage() {
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget).entries());
+    const { logo, ...data } = Object.fromEntries(new FormData(e.currentTarget).entries());
     if (data.password !== data.password2) return toast.error('Şifreler eşleşmiyor');
     if (!accepted) return toast.warn('Lütfen sözleşmeyi onaylayın');
+    const logoFile = role === 'seller' && logo instanceof File && logo.size > 0 ? logo : null;
+    const logoError = logoFile && checkImage(logoFile);
+    if (logoError) return toast.error(`Logo: ${logoError}`);
     setLoading(true);
     try {
-      await authService.register({ ...data, role });
+      const { token } = await authService.register({ ...data, role });
+      // Logo, kayıttan dönen token ile SFTP'ye yüklenip mağazaya bağlanır (oturum açılmaz)
+      if (logoFile) {
+        try {
+          const url = await fileService.uploadImage(logoFile, 'stores', token);
+          await storeService.updateMyStoreLogo(url, token);
+        } catch {
+          toast.warn('Mağaza logosu yüklenemedi; giriş yaptıktan sonra Satıcı Hesabım sayfasından ekleyebilirsiniz.');
+        }
+      }
       toast.success(role === 'buyer' ? 'Hesabınız oluşturuldu, giriş yapabilirsiniz.' : 'Satıcı başvurunuz alındı.');
       navigate('/login');
     } finally {
@@ -128,8 +142,8 @@ export default function RegisterPage() {
                   startIcon={<AddPhotoAlternateOutlined />}
                   sx={{ borderStyle: 'dashed', borderRadius: `${radius.md}px`, minHeight: 56, justifyContent: 'flex-start' }}
                 >
-                  {logoName || 'Logo seçin (PNG, JPG)'}
-                  <input hidden type="file" name="logo" accept="image/png,image/jpeg" onChange={(e) => setLogoName(e.target.files?.[0]?.name ?? '')} />
+                  {logoName || 'Logo seçin (PNG, JPG, WEBP · en fazla 5 MB)'}
+                  <input hidden type="file" name="logo" accept={IMAGE_ACCEPT} onChange={(e) => setLogoName(e.target.files?.[0]?.name ?? '')} />
                 </Button>
                 <TextField name="website" label="Mağaza web sitesi (isteğe bağlı)" type="url" placeholder="https://www.magazaniz.com" />
               </Box>

@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Checkbox, CircularProgress, FormControlLabel, MenuItem, TextField, Typography } from '@mui/material';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import CloudUploadOutlined from '@mui/icons-material/CloudUploadOutlined';
 import AddPhotoAlternateOutlined from '@mui/icons-material/AddPhotoAlternateOutlined';
@@ -6,6 +6,8 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { productService } from '../../api/services/productService';
 import { useAsync } from '../../hooks/useAsync';
+import { useImageUpload } from '../../hooks/useImageUpload';
+import { IMAGE_ACCEPT } from '../../api/services/fileService';
 import AdminTopbar from '../../components/layout/AdminTopbar';
 import SectionCard from '../../components/common/SectionCard';
 import PageLoader from '../../components/common/PageLoader';
@@ -128,9 +130,8 @@ function ProductForm({ id, initial, loading }: { id?: string; initial: FormState
     }
   };
 
-  const onImage = (file?: File) => {
-    if (file) set('image', URL.createObjectURL(file));
-  };
+  // Seçilen fotoğraf hemen SFTP'ye yüklenir; formda yüklenen dosyanın url'i tutulur
+  const { upload: onImage, uploading } = useImageUpload('products', (url) => set('image', url));
 
   return (
     <>
@@ -242,10 +243,19 @@ function ProductForm({ id, initial, loading }: { id?: string; initial: FormState
                     '&:hover': { borderColor: colors.primary },
                   }}
                 >
-                  <CloudUploadOutlined sx={{ fontSize: 32, color: colors.primary }} />
-                  <Typography variant="subtitle1">Görsel yüklemek için tıklayın</Typography>
-                  <Typography variant="caption" color="text.secondary">PNG veya JPG, en fazla 5 MB</Typography>
-                  <input hidden type="file" accept="image/png,image/jpeg" onChange={(e) => onImage(e.target.files?.[0])} />
+                  {uploading ? <CircularProgress size={32} /> : <CloudUploadOutlined sx={{ fontSize: 32, color: colors.primary }} />}
+                  <Typography variant="subtitle1">{uploading ? 'Yükleniyor...' : 'Görsel yüklemek için tıklayın'}</Typography>
+                  <Typography variant="caption" color="text.secondary">PNG, JPG veya WEBP, en fazla 5 MB</Typography>
+                  <input
+                    hidden
+                    type="file"
+                    accept={IMAGE_ACCEPT}
+                    disabled={uploading}
+                    onChange={(e) => {
+                      void onImage(e.target.files?.[0]);
+                      e.target.value = '';   // aynı dosya tekrar seçilebilsin
+                    }}
+                  />
                 </Box>
                 <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 3, mt: 4 }}>
                   {form.image ? (
@@ -273,7 +283,7 @@ function ProductForm({ id, initial, loading }: { id?: string; initial: FormState
                 <FormControlLabel sx={{ display: 'flex', mt: 3 }} control={<Checkbox checked={form.freeShipping} onChange={(e) => set('freeShipping', e.target.checked)} />} label="Ücretsiz Kargo" />
                 <FormControlLabel sx={{ display: 'flex' }} control={<Checkbox checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />} label="Öne Çıkanlarda Göster" />
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 5 }}>
-                  <Button type="submit" variant="contained" size="large" loading={saving}>
+                  <Button type="submit" variant="contained" size="large" loading={saving} disabled={uploading}>
                     {isEdit ? 'Ürünü Güncelle' : 'Ürünü Yükle'}
                   </Button>
                   <Button component={Link} to="/admin/products" color="inherit">

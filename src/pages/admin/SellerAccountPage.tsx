@@ -1,4 +1,5 @@
-import { Alert, Avatar, Box, Button, Chip, MenuItem, Paper, TextField, Typography } from '@mui/material';
+import { Alert, Avatar, Box, Button, Chip, CircularProgress, MenuItem, Paper, TextField, Typography } from '@mui/material';
+import PhotoCameraOutlined from '@mui/icons-material/PhotoCameraOutlined';
 import Verified from '@mui/icons-material/Verified';
 import StorefrontOutlined from '@mui/icons-material/StorefrontOutlined';
 import SaveOutlined from '@mui/icons-material/SaveOutlined';
@@ -12,6 +13,8 @@ import CityDistrictFields from '../../components/form/CityDistrictFields';
 import { authService } from '../../api/services/authService';
 import { storeService, type UpdateStorePayload } from '../../api/services/storeService';
 import { useAuth } from '../../context/AuthContext';
+import { useImageUpload } from '../../hooks/useImageUpload';
+import { IMAGE_ACCEPT } from '../../api/services/fileService';
 import { colors } from '../../theme/tokens';
 import { formatDate, initials } from '../../utils/format';
 
@@ -49,7 +52,7 @@ export default function SellerAccountPage() {
   const { setUser } = useAuth();
   const [account, setAccount] = useState<Account>({ firstName: '', lastName: '', email: '', phone: '' });
   const [store, setStore] = useState<StoreForm>(emptyStore);
-  const [meta, setMeta] = useState({ id: '', joinedAt: '' });
+  const [meta, setMeta] = useState({ id: '', joinedAt: '', logoUrl: '' });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -61,10 +64,17 @@ export default function SellerAccountPage() {
         const next = { ...emptyStore };
         for (const key of Object.keys(emptyStore) as (keyof StoreForm)[]) next[key] = (s[key] as string | undefined) ?? '';
         setStore(next);
-        setMeta({ id: s.id, joinedAt: s.joinedAt });
+        setMeta({ id: s.id, joinedAt: s.joinedAt, logoUrl: s.logoUrl ?? '' });
       })
       .finally(() => setLoading(false));
   }, []);
+
+  // Logo seçilince SFTP'ye yüklenir ve hemen mağazaya kaydedilir (eski logo API'de silinir)
+  const { upload: uploadLogo, uploading: uploadingLogo } = useImageUpload('stores', async (url) => {
+    const s = await storeService.updateMyStoreLogo(url);
+    setMeta((m) => ({ ...m, logoUrl: s.logoUrl ?? '' }));
+    toast.success('Mağaza logosu güncellendi');
+  });
 
   const setAcc = (key: keyof Account) => (e: ChangeEvent<HTMLInputElement>) => setAccount((a) => ({ ...a, [key]: e.target.value }));
   const setSt = (key: keyof StoreForm) => (e: ChangeEvent<HTMLInputElement>) => setStore((s) => ({ ...s, [key]: e.target.value }));
@@ -97,9 +107,27 @@ export default function SellerAccountPage() {
       <AdminTopbar title="Satıcı Hesabım" />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Paper variant="outlined" component="section" sx={{ p: 6, display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
-          <Avatar sx={{ width: 72, height: 72, bgcolor: colors.primary, fontFamily: 'Manrope', fontWeight: 800, fontSize: 24 }}>
-            {initials(store.name || fullName)}
-          </Avatar>
+          <Box component="label" title="Logoyu değiştir" sx={{ position: 'relative', cursor: 'pointer', '&:hover .logo-overlay': { opacity: 1 } }}>
+            <Avatar src={meta.logoUrl || undefined} alt={store.name} sx={{ width: 72, height: 72, bgcolor: colors.primary, fontFamily: 'Manrope', fontWeight: 800, fontSize: 24 }}>
+              {initials(store.name || fullName)}
+            </Avatar>
+            <Box
+              className="logo-overlay"
+              sx={{ position: 'absolute', inset: 0, borderRadius: '50%', display: 'grid', placeItems: 'center', bgcolor: 'rgba(0,0,0,.45)', color: '#fff', opacity: uploadingLogo ? 1 : 0, transition: 'opacity .2s' }}
+            >
+              {uploadingLogo ? <CircularProgress size={24} color="inherit" /> : <PhotoCameraOutlined />}
+            </Box>
+            <input
+              hidden
+              type="file"
+              accept={IMAGE_ACCEPT}
+              disabled={uploadingLogo}
+              onChange={(e) => {
+                void uploadLogo(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+            />
+          </Box>
           <Box sx={{ flex: 1, minWidth: 220 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
               <Typography variant="h3" component="h2">

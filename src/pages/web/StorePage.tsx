@@ -40,7 +40,7 @@ export default function StorePage() {
     <Container maxWidth="lg" sx={{ py: 10 }}>
       <PageTitle breadcrumbs={[{ label: 'Ana Sayfa', to: '/' }, { label: 'Mağazalar' }, { label: store.name }]} />
       <Paper variant="outlined" sx={{ p: { xs: 6, md: 8 }, mb: 8, display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-        <Avatar sx={{ width: 80, height: 80, bgcolor: colors.primary, fontFamily: 'Manrope', fontWeight: 800, fontSize: 28 }}>{initials(store.name)}</Avatar>
+        <Avatar src={store.logoUrl} alt={store.name} sx={{ width: 80, height: 80, bgcolor: colors.primary, fontFamily: 'Manrope', fontWeight: 800, fontSize: 28 }}>{initials(store.name)}</Avatar>
         <Box sx={{ flex: 1, minWidth: 240 }}>
           <Typography variant="h2" component="h1">{store.name}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>

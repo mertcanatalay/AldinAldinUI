@@ -3,7 +3,7 @@ import { products, stores } from '../../data/mockData';
 import type { Product, SellerStore, Store } from '../../types';
 
 /** PUT /seller/store gövdesi: istatistik alanları hariç SellerStore */
-export type UpdateStorePayload = Omit<SellerStore, 'id' | 'rating' | 'reviewCount' | 'productCount' | 'joinedAt'>;
+export type UpdateStorePayload = Omit<SellerStore, 'id' | 'rating' | 'reviewCount' | 'productCount' | 'joinedAt' | 'logoUrl'>;
 
 const MOCK_SELLER_STORE: SellerStore = {
   id: 's1', name: 'Nordic & Co.', description: 'Minimalist ses sistemleri ve yaşam aksesuarları.', storeType: 'Elektronik',
@@ -34,5 +34,12 @@ export const storeService = {
   async updateMyStore(payload: UpdateStorePayload): Promise<SellerStore> {
     if (!USE_MOCK) return (await axiosClient.put<SellerStore>('/seller/store', payload)).data;
     return mockResponse({ ...MOCK_SELLER_STORE, ...payload });
+  },
+
+  /** Logo önce fileService.uploadImage(..., 'stores') ile yüklenir; null = logoyu kaldır */
+  async updateMyStoreLogo(logoUrl: string | null, token?: string): Promise<SellerStore> {
+    if (!USE_MOCK)
+      return (await axiosClient.put<SellerStore>('/seller/store/logo', { logoUrl }, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined)).data;
+    return mockResponse({ ...MOCK_SELLER_STORE, logoUrl: logoUrl ?? undefined });
   },
 };
