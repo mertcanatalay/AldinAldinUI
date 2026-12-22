@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Checkbox, Divider, FormControlLabel, MenuItem, Paper, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Checkbox, Divider, FormControlLabel, Paper, TextField, Typography } from '@mui/material';
 import HomeOutlined from '@mui/icons-material/HomeOutlined';
 import WorkOutline from '@mui/icons-material/WorkOutlineOutlined';
 import LocationOnOutlined from '@mui/icons-material/LocationOnOutlined';
@@ -7,8 +7,8 @@ import { Link } from 'react-router';
 import { addressService } from '../../api/services/addressService';
 import PageTitle from '../../components/common/PageTitle';
 import type { AddressType } from '../../types';
-import { CITIES } from '../../utils/constants';
 import { colors } from '../../theme/tokens';
+import CityDistrictFields from '../../components/form/CityDistrictFields';
 
 const TYPES: { type: AddressType; icon: ReactNode }[] = [
   { type: 'Ev', icon: <HomeOutlined /> },
@@ -85,12 +85,7 @@ export default function NewAddressPage() {
         <Divider />
         <Typography variant="h4" component="h2">Adres Bilgileri</Typography>
         <Box sx={{ display: 'grid', gap: 4, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr 1fr' } }}>
-          <TextField name="city" label="İl" select required defaultValue="İstanbul">
-            {CITIES.map((c) => (
-              <MenuItem key={c} value={c}>{c}</MenuItem>
-            ))}
-          </TextField>
-          <TextField name="district" label="İlçe" required placeholder="Kadıköy" />
+          <CityDistrictFields required defaultCity="İstanbul" />
           <TextField name="postalCode" label="Posta Kodu" placeholder="34710" />
           <TextField name="street" label="Mahalle / Cadde" required placeholder="Caferağa Mah. Moda Cad." sx={{ gridColumn: { sm: 'span 3' } }} />
           <TextField name="detail" label="Açık Adres (Bina No, Daire, Tarif)" required multiline minRows={3} sx={{ gridColumn: { sm: 'span 3' } }} />

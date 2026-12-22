@@ -13,6 +13,7 @@ import PageLoader from '../../components/common/PageLoader';
 import SectionCard from '../../components/common/SectionCard';
 import type { Address } from '../../types';
 import { colors, radius } from '../../theme/tokens';
+import CityDistrictFields from '../../components/form/CityDistrictFields';
 
 const typeIcon = { Ev: <HomeOutlined />, İş: <WorkOutline />, Diğer: <LocationOnOutlined /> };
 
@@ -70,8 +71,7 @@ export default function AddressesPage() {
             <TextField name="title" label="Adres Başlığı" required placeholder="Örn: Yazlık" />
             <TextField name="fullName" label="Ad Soyad" required placeholder="Zeynep Kaya" />
             <TextField name="phone" label="Telefon" type="tel" required placeholder="0532 480 12 90" sx={{ gridColumn: { sm: 'span 2' } }} />
-            <TextField name="city" label="İl" required placeholder="İstanbul" />
-            <TextField name="district" label="İlçe" required placeholder="Kadıköy" />
+            <CityDistrictFields required />
             <TextField name="line" label="Açık Adres" required multiline minRows={3} sx={{ gridColumn: { sm: 'span 2' } }} />
             <Box sx={{ gridColumn: { sm: 'span 2' }, display: 'flex', justifyContent: 'flex-end', gap: 3 }}>
               <Button variant="outlined" color="inherit" onClick={() => setShowForm(false)}>

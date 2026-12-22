@@ -112,8 +112,6 @@ export interface Store {
   productCount: number;
   joinedAt: string;
   responseTime: string;
-  /** Sadece mağaza sahibine döner */
-  iban?: string;
 }
 
 export type ReturnStatus = 'Talep Alındı' | 'Onaylandı' | 'Reddedildi' | 'İade Edildi';
@@ -169,4 +167,42 @@ export interface NotificationPreferences {
   campaignEmail: boolean;
   campaignSms: boolean;
   priceAlerts: boolean;
+}
+
+export interface City {
+  id: string;
+  plateCode: number;
+  name: string;
+}
+
+export interface District {
+  id: string;
+  name: string;
+}
+
+export type CompanyType = 'Şahıs' | 'Limited' | 'Anonim';
+
+/** Satıcının kendi mağazası (GET/PUT /seller/store): vitrin + şirket + ödeme bilgileri */
+export interface SellerStore {
+  id: string;
+  name: string;
+  description?: string;
+  storeType?: string;
+  website?: string;
+  city: string;
+  responseTime?: string;
+  rating: number;
+  reviewCount: number;
+  productCount: number;
+  joinedAt: string;
+  companyType?: CompanyType;
+  companyTitle?: string;
+  taxOffice?: string;
+  taxNumber?: string;
+  mersisNo?: string;
+  companyAddress?: string;
+  companyDistrict?: string;
+  companyPostalCode?: string;
+  iban?: string;
+  accountHolder?: string;
 }

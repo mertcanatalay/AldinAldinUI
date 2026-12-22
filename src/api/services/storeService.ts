@@ -1,14 +1,18 @@
 import { axiosClient, mockResponse, USE_MOCK } from '../axiosClient';
 import { products, stores } from '../../data/mockData';
-import type { Product, Store } from '../../types';
+import type { Product, SellerStore, Store } from '../../types';
 
-export interface UpdateStorePayload {
-  name: string;
-  description?: string;
-  city: string;
-  responseTime?: string;
-  iban?: string;
-}
+/** PUT /seller/store gövdesi: istatistik alanları hariç SellerStore */
+export type UpdateStorePayload = Omit<SellerStore, 'id' | 'rating' | 'reviewCount' | 'productCount' | 'joinedAt'>;
+
+const MOCK_SELLER_STORE: SellerStore = {
+  id: 's1', name: 'Nordic & Co.', description: 'Minimalist ses sistemleri ve yaşam aksesuarları.', storeType: 'Elektronik',
+  website: 'https://nordicco.com.tr', city: 'İstanbul', responseTime: '2 saat içinde', rating: 4.8, reviewCount: 120,
+  productCount: 24, joinedAt: '2024-03-01T00:00:00Z', companyType: 'Limited',
+  companyTitle: 'Nordic Yaşam Teknolojileri Tic. Ltd. Şti.', taxOffice: 'Beşiktaş V.D.', taxNumber: '6310849210',
+  mersisNo: '0631084921000001', companyAddress: 'Nisbetiye Cad. Aytar Sok. No:18 K:3', companyDistrict: 'Beşiktaş',
+  companyPostalCode: '34340', iban: 'TR48 0006 2000 4120 0006 2984 15', accountHolder: 'Nordic Yaşam Teknolojileri Tic. Ltd. Şti.',
+};
 
 export const storeService = {
   async getById(id: string): Promise<Store | undefined> {
@@ -21,14 +25,14 @@ export const storeService = {
     return mockResponse(products.filter((p) => p.sellerId === id));
   },
 
-  /** Satıcı paneli: giriş yapan satıcının mağazası (IBAN dahil) */
-  async getMyStore(): Promise<Store> {
-    if (!USE_MOCK) return (await axiosClient.get<Store>('/seller/store')).data;
-    return mockResponse({ ...stores[0]!, iban: 'TR48 0006 2000 4120 0006 2984 15' });
+  /** Satıcı paneli: giriş yapan satıcının mağazası (şirket + IBAN dahil) */
+  async getMyStore(): Promise<SellerStore> {
+    if (!USE_MOCK) return (await axiosClient.get<SellerStore>('/seller/store')).data;
+    return mockResponse(MOCK_SELLER_STORE);
   },
 
-  async updateMyStore(payload: UpdateStorePayload): Promise<Store> {
-    if (!USE_MOCK) return (await axiosClient.put<Store>('/seller/store', payload)).data;
-    return mockResponse({ ...stores[0]!, ...payload, description: payload.description ?? '', responseTime: payload.responseTime ?? '' });
+  async updateMyStore(payload: UpdateStorePayload): Promise<SellerStore> {
+    if (!USE_MOCK) return (await axiosClient.put<SellerStore>('/seller/store', payload)).data;
+    return mockResponse({ ...MOCK_SELLER_STORE, ...payload });
   },
 };

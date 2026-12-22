@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 import { authService } from '../../api/services/authService';
 import { colors, motion, radius } from '../../theme/tokens';
+import CityDistrictFields from '../../components/form/CityDistrictFields';
 
 type Role = 'buyer' | 'seller';
 
@@ -144,8 +145,7 @@ export default function RegisterPage() {
                 <TextField name="mersis" label="MERSİS numarası (varsa)" placeholder="16 haneli MERSİS no" sx={{ gridColumn: { sm: 'span 2' } }} />
                 <TextField name="companyAddress" label="Şirket adresi" required placeholder="Mahalle, cadde, sokak, bina ve kapı no" sx={{ gridColumn: { sm: 'span 2' } }} />
                 <Box sx={{ gridColumn: { sm: 'span 2' }, display: 'grid', gap: 4, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr 1fr' } }}>
-                  <TextField name="city" label="İl" required placeholder="İstanbul" />
-                  <TextField name="district" label="İlçe" required placeholder="Kadıköy" />
+                  <CityDistrictFields required />
                   <TextField name="postalCode" label="Posta kodu" placeholder="34710" />
                 </Box>
               </Box>
