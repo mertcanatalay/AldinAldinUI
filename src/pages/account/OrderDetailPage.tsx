@@ -15,6 +15,7 @@ import OrderItemsCard from '../../components/order/OrderItemsCard';
 import InfoList from '../../components/order/InfoList';
 import ReturnRequestDialog from '../../components/account/ReturnRequestDialog';
 import type { OrderItem } from '../../types';
+import { formatDate } from '../../utils/format';
 
 export default function OrderDetailPage() {
   const { orderNo = '' } = useParams();
@@ -73,9 +74,9 @@ export default function OrderDetailPage() {
           <SectionCard title="Sipariş Bilgileri">
             <InfoList
               items={[
-                { label: 'Sipariş Tarihi', value: order.date },
-                { label: 'Tahmini Teslimat', value: order.status !== 'Teslim Edildi' && order.status !== 'İptal' ? order.estimatedDelivery : undefined },
-                { label: 'Teslim Tarihi', value: order.deliveredAt },
+                { label: 'Sipariş Tarihi', value: formatDate(order.date) },
+                { label: 'Tahmini Teslimat', value: order.status !== 'Teslim Edildi' && order.status !== 'İptal' ? formatDate(order.estimatedDelivery) : undefined },
+                { label: 'Teslim Tarihi', value: formatDate(order.deliveredAt) },
                 { label: 'Kargo Firması', value: order.cargoCompany },
                 { label: 'Takip No', value: order.trackingNo },
               ]}

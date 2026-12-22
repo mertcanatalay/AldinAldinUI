@@ -7,7 +7,7 @@ import PageTitle from '../../components/common/PageTitle';
 import PageLoader from '../../components/common/PageLoader';
 import EmptyState from '../../components/common/EmptyState';
 import StatusChip from '../../components/common/StatusChip';
-import { formatPrice } from '../../utils/format';
+import { formatPrice, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
 export default function ReturnsPage() {
@@ -37,7 +37,7 @@ export default function ReturnsPage() {
               <Box sx={{ flex: 1, minWidth: 200 }}>
                 <Typography variant="subtitle1">{r.productName}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  <Link to={`/account/orders/${r.orderNo}`} style={{ color: colors.primary }}>#{r.orderNo}</Link> · {r.reason} · {r.createdAt}
+                  <Link to={`/account/orders/${r.orderNo}`} style={{ color: colors.primary }}>#{r.orderNo}</Link> · {r.reason} · {formatDate(r.createdAt)}
                 </Typography>
               </Box>
               <Typography variant="h6" className="tabular-nums">{formatPrice(r.amount)}</Typography>

@@ -20,6 +20,12 @@ export const productService = {
     );
   },
 
+  /** Satıcı paneli: sadece giriş yapan satıcının ürünleri (taslak / arşiv dahil) */
+  async getSellerProducts(): Promise<Product[]> {
+    if (!USE_MOCK) return (await axiosClient.get<Product[]>('/seller/products')).data;
+    return mockResponse(products);
+  },
+
   async getById(id: string): Promise<Product | undefined> {
     if (!USE_MOCK) return (await axiosClient.get<Product>(`/products/${id}`)).data;
     return mockResponse(products.find((p) => p.id === id));

@@ -42,7 +42,7 @@ export default function CheckoutPage() {
       const { orderNo } = await orderService.create({
         addressId,
         shipping,
-        items: cart.map((i) => ({ productId: i.product.id, quantity: i.quantity })),
+        items: cart.map((i) => ({ productId: i.product.id, quantity: i.quantity, color: i.color })),
       });
       const summary = { orderNo, total, items: cart };
       clearCart();

@@ -5,7 +5,7 @@ import type { Order, OrderStatus } from '../../types';
 export interface CreateOrderPayload {
   addressId: string;
   shipping: 'standard' | 'sameDay';
-  items: { productId: string; quantity: number }[];
+  items: { productId: string; quantity: number; color?: string }[];
 }
 
 export const orderService = {

@@ -94,9 +94,12 @@ export interface CartItem {
 }
 
 export interface Review {
+  id?: string;
   author: string;
   rating: number;
   comment: string;
+  date?: string;
+  reply?: string;
 }
 
 export interface Store {
@@ -109,6 +112,8 @@ export interface Store {
   productCount: number;
   joinedAt: string;
   responseTime: string;
+  /** Sadece mağaza sahibine döner */
+  iban?: string;
 }
 
 export type ReturnStatus = 'Talep Alındı' | 'Onaylandı' | 'Reddedildi' | 'İade Edildi';
@@ -156,7 +161,6 @@ export interface ProductReview extends Review {
   productName: string;
   image: string;
   date: string;
-  reply?: string;
 }
 
 export interface NotificationPreferences {

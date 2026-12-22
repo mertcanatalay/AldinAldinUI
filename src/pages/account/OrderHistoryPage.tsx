@@ -11,15 +11,15 @@ import PageLoader from '../../components/common/PageLoader';
 import StatusChip from '../../components/common/StatusChip';
 import EmptyState from '../../components/common/EmptyState';
 import type { Order, OrderStatus } from '../../types';
-import { formatPrice } from '../../utils/format';
+import { formatPrice, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
 const FILTERS: (OrderStatus | 'Tümü')[] = ['Tümü', 'Hazırlanıyor', 'Kargoda', 'Teslim Edildi'];
 
 function orderInfo(o: Order) {
-  if (o.status === 'Teslim Edildi') return `${o.deliveredAt} tarihinde teslim edildi`;
+  if (o.status === 'Teslim Edildi') return `${formatDate(o.deliveredAt)} tarihinde teslim edildi`;
   if (o.status === 'Kargoda') return `Kargo Firması: ${o.cargoCompany}`;
-  return `Tahmini teslimat: ${o.estimatedDelivery}`;
+  return `Tahmini teslimat: ${formatDate(o.estimatedDelivery) || '-'}`;
 }
 
 export default function OrderHistoryPage() {
@@ -75,7 +75,7 @@ export default function OrderHistoryPage() {
               >
                 <Typography variant="h6">#{o.orderNo}</Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {o.date}
+                  {formatDate(o.date)}
                 </Typography>
                 <StatusChip status={o.status} />
                 <Typography variant="h5" className="tabular-nums" sx={{ ml: 'auto' }}>

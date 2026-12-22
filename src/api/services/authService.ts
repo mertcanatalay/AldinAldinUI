@@ -9,6 +9,9 @@ export interface LoginPayload {
 
 export interface AuthResponse {
   token: string;
+  /** Mock modda gelmez */
+  refreshToken?: string;
+  expiration?: string;
   user: User;
 }
 
@@ -18,6 +21,12 @@ export const authService = {
     // Örnek: e-posta "satici" içeriyorsa satıcı hesabıyla giriş yapılır
     const user = payload.email.includes('satici') ? sellerUser : currentUser;
     return mockResponse({ token: 'mock-token', user });
+  },
+
+  /** Giriş yapan kullanıcının güncel bilgileri */
+  async getMe(): Promise<User> {
+    if (!USE_MOCK) return (await axiosClient.get<User>('/users/me')).data;
+    return mockResponse(currentUser);
   },
 
   async register(payload: Record<string, unknown>): Promise<AuthResponse> {
@@ -37,12 +46,6 @@ export const authService = {
 
   async resetPassword(email: string, code: string, password: string): Promise<void> {
     if (!USE_MOCK) await axiosClient.post('/auth/reset-password', { email, code, password });
-    else await mockResponse(null);
-  },
-
-  /** E-postadaki bağlantıdan gelen token ile şifre yenileme */
-  async resetPasswordWithToken(token: string, password: string): Promise<void> {
-    if (!USE_MOCK) await axiosClient.post('/auth/reset-password', { token, password });
     else await mockResponse(null);
   },
 

@@ -25,10 +25,12 @@ function Result({ icon, bg, fg, title, text, action }: { icon: ReactNode; bg: st
   );
 }
 
-/** E-postadaki bağlantıdan açılır: /reset-password?token=... */
+/** E-postadaki bağlantıdan açılır: /reset-password?email=...&code=... */
 export default function ResetPasswordPage() {
   const [params] = useSearchParams();
-  const token = params.get('token');
+  const email = params.get('email');
+  const code = params.get('code');
+  const token = email && code;   // bağlantı geçerli mi
   const [password, setPassword] = useState('');
   const [password2, setPassword2] = useState('');
   const [loading, setLoading] = useState(false);
@@ -42,7 +44,7 @@ export default function ResetPasswordPage() {
     }
     setLoading(true);
     try {
-      await authService.resetPasswordWithToken(token!, password);
+      await authService.resetPassword(email!, code!, password);
       setDone(true);
     } finally {
       setLoading(false);

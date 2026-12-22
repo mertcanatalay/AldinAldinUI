@@ -11,7 +11,7 @@ import EmptyState from '../../components/common/EmptyState';
 import StatusChip from '../../components/common/StatusChip';
 import type { ReturnStatus } from '../../types';
 import { RETURN_STATUSES } from '../../utils/constants';
-import { formatPrice } from '../../utils/format';
+import { formatPrice, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
 /** Bir durumdan sonra yapılabilecek işlemler */
@@ -86,7 +86,7 @@ export default function AdminReturnsPage() {
                       </TableCell>
                       <TableCell>
                         <Typography component={Link} to={`/admin/orders/${r.orderNo}`} variant="subtitle2" sx={{ color: colors.primary }}>#{r.orderNo}</Typography>
-                        <Typography variant="caption" color="text.secondary" component="div">{r.createdAt}</Typography>
+                        <Typography variant="caption" color="text.secondary" component="div">{formatDate(r.createdAt)}</Typography>
                       </TableCell>
                       <TableCell>{r.customerName}</TableCell>
                       <TableCell>

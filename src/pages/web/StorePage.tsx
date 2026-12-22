@@ -11,7 +11,7 @@ import EmptyState from '../../components/common/EmptyState';
 import ProductGrid from '../../components/product/ProductGrid';
 import SortSelect from '../../components/product/SortSelect';
 import { sortProducts, type SortKey } from '../../utils/productFilters';
-import { initials } from '../../utils/format';
+import { initials, formatDate } from '../../utils/format';
 import { colors } from '../../theme/tokens';
 
 export default function StorePage() {
@@ -44,7 +44,7 @@ export default function StorePage() {
         <Box sx={{ flex: 1, minWidth: 240 }}>
           <Typography variant="h2" component="h1">{store.name}</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            {store.city} · {store.joinedAt}'dan beri satıcı
+            {store.city} · {formatDate(store.joinedAt)}'dan beri satıcı
           </Typography>
           <Typography variant="body1" sx={{ mt: 3, maxWidth: 640 }}>{store.description}</Typography>
         </Box>

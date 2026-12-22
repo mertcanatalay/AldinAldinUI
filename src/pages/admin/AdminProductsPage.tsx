@@ -28,7 +28,7 @@ const IMAGE_OPTIONS = [
 
 export default function AdminProductsPage() {
   const navigate = useNavigate();
-  const { data: products = [], setData, loading } = useAsync(() => productService.getAll());
+  const { data: products = [], setData, loading } = useAsync(() => productService.getSellerProducts());
   const [category, setCategory] = useState<Category | null>(null);
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -114,13 +114,13 @@ export default function AdminProductsPage() {
     const stock = Number(f.stock);
     const created = await productService.create({
       name: f.name!,
-      brand: 'Nordic Audio',
+      brand: f.brand!,
       sku: f.sku!,
       category: f.category as Category,
       price: Number(f.price),
       stock,
       image: f.image!,
-      description: f.description ?? '',
+      description: f.description!,
       rating: 0,
       reviewCount: 0,
       status: stock <= 5 ? 'Kritik Stok' : 'Yayında',
@@ -182,6 +182,7 @@ export default function AdminProductsPage() {
                   <MenuItem key={c} value={c}>{c}</MenuItem>
                 ))}
               </TextField>
+              <TextField name="brand" label="Marka" required placeholder="Örn: Nordic Audio" />
               <TextField name="sku" label="SKU Kodu" required placeholder="ALD-ELK-045" />
               <TextField name="price" label="Fiyat (₺)" type="number" required placeholder="1999" />
               <TextField name="stock" label="Stok Adedi" type="number" required placeholder="25" />
@@ -190,7 +191,7 @@ export default function AdminProductsPage() {
                   <MenuItem key={o.value} value={o.value}>{o.label}</MenuItem>
                 ))}
               </TextField>
-              <TextField name="description" label="Açıklama" multiline minRows={3} sx={{ gridColumn: 'span 2' }} />
+              <TextField name="description" label="Açıklama" required multiline minRows={3} sx={{ gridColumn: 'span 2' }} />
             </Paper>
           </DialogContent>
           <DialogActions sx={{ px: 6, pb: 6 }}>

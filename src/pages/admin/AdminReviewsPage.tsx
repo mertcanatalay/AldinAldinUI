@@ -9,6 +9,7 @@ import PageLoader from '../../components/common/PageLoader';
 import EmptyState from '../../components/common/EmptyState';
 import type { ProductReview } from '../../types';
 import { colors, radius } from '../../theme/tokens';
+import { formatDate } from '../../utils/format';
 
 type Filter = 'Tümü' | 'Yanıt Bekleyen' | 'Düşük Puanlı';
 const FILTERS: Filter[] = ['Tümü', 'Yanıt Bekleyen', 'Düşük Puanlı'];
@@ -35,7 +36,7 @@ function ReviewCard({ review, onReplied }: { review: ProductReview; onReplied: (
         <Box component="img" src={review.image} alt="" sx={{ width: 48, height: 48, borderRadius: `${radius.md}px`, objectFit: 'cover', bgcolor: colors.surfaceContainerLow }} />
         <Box sx={{ flex: 1, minWidth: 200 }}>
           <Typography variant="subtitle1">{review.productName}</Typography>
-          <Typography variant="caption" color="text.secondary">{review.author} · {review.date}</Typography>
+          <Typography variant="caption" color="text.secondary">{review.author} · {formatDate(review.date)}</Typography>
         </Box>
         <Rating value={review.rating} readOnly size="small" />
       </Box>

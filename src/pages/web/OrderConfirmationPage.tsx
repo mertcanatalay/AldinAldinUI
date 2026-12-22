@@ -5,7 +5,7 @@ import { orderService } from '../../api/services/orderService';
 import { useAsync } from '../../hooks/useAsync';
 import PageLoader from '../../components/common/PageLoader';
 import type { CartItem } from '../../types';
-import { formatPrice } from '../../utils/format';
+import { formatPrice, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
 interface SummaryState {
@@ -25,7 +25,7 @@ export default function OrderConfirmationPage() {
     ? state.items.map((i) => ({ key: i.product.id, name: i.product.name, image: i.product.image, quantity: i.quantity, price: i.product.price * i.quantity }))
     : (order?.items ?? []).map((i) => ({ key: i.productId, name: i.name, image: i.image, quantity: i.quantity, price: i.unitPrice * i.quantity }));
   const total = state?.total ?? order?.total ?? 0;
-  const estimated = order?.estimatedDelivery ?? '14 Aralık 2026';
+  const estimated = order?.estimatedDelivery ? formatDate(order.estimatedDelivery) : '3-5 iş günü';
 
   return (
     <Container maxWidth="sm" sx={{ py: 12 }}>

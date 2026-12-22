@@ -14,15 +14,15 @@ import PageLoader from '../../components/common/PageLoader';
 import SectionCard from '../../components/common/SectionCard';
 import StatusChip from '../../components/common/StatusChip';
 import EmptyState from '../../components/common/EmptyState';
-import type { OrderStatus } from '../../types';
-import { formatPrice } from '../../utils/format';
+import type { Order, OrderStatus } from '../../types';
+import { formatPrice, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
-const STEPS: { label: string; icon: ReactNode; reachedAt: OrderStatus[]; date?: string }[] = [
-  { label: 'Sipariş Alındı', icon: <Check />, reachedAt: ['Hazırlanıyor', 'Kargoda', 'Teslim Edildi'], date: '04 Ara, 14:20' },
-  { label: 'Hazırlanıyor', icon: <Check />, reachedAt: ['Hazırlanıyor', 'Kargoda', 'Teslim Edildi'], date: '05 Ara, 09:45' },
-  { label: 'Kargoya Verildi', icon: <LocalShippingOutlined />, reachedAt: ['Kargoda', 'Teslim Edildi'], date: '06 Ara, 17:10' },
-  { label: 'Teslim Edildi', icon: <Inventory2Outlined />, reachedAt: ['Teslim Edildi'] },
+const STEPS: { label: string; icon: ReactNode; reachedAt: OrderStatus[]; date?: (o: Order) => string | undefined }[] = [
+  { label: 'Sipariş Alındı', icon: <Check />, reachedAt: ['Hazırlanıyor', 'Kargoda', 'Teslim Edildi'], date: (o) => o.date },
+  { label: 'Hazırlanıyor', icon: <Check />, reachedAt: ['Hazırlanıyor', 'Kargoda', 'Teslim Edildi'] },
+  { label: 'Kargoya Verildi', icon: <LocalShippingOutlined />, reachedAt: ['Kargoda', 'Teslim Edildi'] },
+  { label: 'Teslim Edildi', icon: <Inventory2Outlined />, reachedAt: ['Teslim Edildi'], date: (o) => o.deliveredAt },
 ];
 
 export default function CargoTrackingPage() {
@@ -49,7 +49,7 @@ export default function CargoTrackingPage() {
             <Typography variant="h4">#{order.orderNo}</Typography>
             <StatusChip status={order.status} size="medium" />
             <Typography variant="body2" color="text.secondary" sx={{ ml: { sm: 'auto' } }}>
-              Tahmini Teslimat: {order.estimatedDelivery ?? '-'}
+              Tahmini Teslimat: {formatDate(order.estimatedDelivery) || '-'}
             </Typography>
           </Box>
 
@@ -113,7 +113,7 @@ export default function CargoTrackingPage() {
                   </Box>
                   <Typography variant="subtitle1">{s.label}</Typography>
                   <Typography variant="caption" color="text.secondary">
-                    {done ? s.date ?? '' : 'Bekleniyor'}
+                    {done ? formatDate(s.date?.(order), true) : 'Bekleniyor'}
                   </Typography>
                 </Box>
               );
@@ -133,7 +133,7 @@ export default function CargoTrackingPage() {
                   <Box>
                     <Typography variant="subtitle1">{ev.title}</Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {ev.date} · {ev.location}
+                      {formatDate(ev.date, true)} · {ev.location}
                     </Typography>
                   </Box>
                 </Box>

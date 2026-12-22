@@ -10,3 +10,19 @@ export const initials = (fullName: string) =>
     .map((p) => p[0]!.toLocaleUpperCase('tr-TR'))
     .slice(0, 2)
     .join('');
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}(T|$)/;
+const dateFormatter = new Intl.DateTimeFormat('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' });
+const timeFormatter = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' });
+
+/**
+ * API'den gelen ISO tarihi '12 Ara 2026' biçimine çevirir.
+ * Zaten biçimlendirilmiş metinler (örnek veri) olduğu gibi döner.
+ */
+export const formatDate = (value?: string | null, withTime = false) => {
+  if (!value) return '';
+  if (!ISO_DATE.test(value)) return value;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return withTime ? `${dateFormatter.format(d)} · ${timeFormatter.format(d)}` : dateFormatter.format(d);
+};

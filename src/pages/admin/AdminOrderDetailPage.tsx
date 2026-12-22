@@ -16,6 +16,7 @@ import OrderItemsCard from '../../components/order/OrderItemsCard';
 import InfoList from '../../components/order/InfoList';
 import type { Order, OrderStatus } from '../../types';
 import { ORDER_STATUSES } from '../../utils/constants';
+import { formatDate } from '../../utils/format';
 
 const CARGO_COMPANIES = ['Yurtiçi Kargo', 'Aras Kargo', 'MNG Kargo', 'PTT Kargo', 'Sürat Kargo'];
 
@@ -90,7 +91,7 @@ export default function AdminOrderDetailPage() {
               <SectionCard title="Müşteri ve Teslimat">
                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 6 }}>
                   <InfoList items={[{ label: 'Müşteri', value: order.customerName }, { label: 'E-posta', value: order.customerEmail }]} />
-                  <InfoList items={[{ label: 'Teslimat Adresi', value: order.address }, { label: 'Sipariş Tarihi', value: order.date }]} />
+                  <InfoList items={[{ label: 'Teslimat Adresi', value: order.address }, { label: 'Sipariş Tarihi', value: formatDate(order.date) }]} />
                 </Box>
               </SectionCard>
             </Box>

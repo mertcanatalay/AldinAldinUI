@@ -1,9 +1,7 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { TOKEN_KEY } from '../api/axiosClient';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { TOKEN_KEY, USER_KEY, USE_MOCK, clearSession, saveTokens } from '../api/axiosClient';
 import { authService, type LoginPayload } from '../api/services/authService';
 import type { User } from '../types';
-
-const USER_KEY = 'aldinaldin_user';
 
 interface AuthContextValue {
   user: User | null;
@@ -34,8 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (payload: LoginPayload) => {
-      const { token, user: u } = await authService.login(payload);
-      localStorage.setItem(TOKEN_KEY, token);
+      const { token, refreshToken, user: u } = await authService.login(payload);
+      saveTokens(token, refreshToken);
       setUser(u);
       return u;
     },
@@ -43,10 +41,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+    clearSession();
     setUserState(null);
   }, []);
+
+  // Sayfa açılışında kayıtlı kullanıcıyı API'den tazele (rol / ad değişmiş olabilir)
+  useEffect(() => {
+    if (USE_MOCK || !localStorage.getItem(TOKEN_KEY)) return;
+    authService.getMe().then(setUser).catch(() => undefined);
+  }, [setUser]);
 
   const value = useMemo(
     () => ({ user, isAuthenticated: !!user, login, logout, setUser }),

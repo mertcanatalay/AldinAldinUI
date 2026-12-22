@@ -9,7 +9,7 @@ import StatusChip from '../../components/common/StatusChip';
 import PageLoader from '../../components/common/PageLoader';
 import type { OrderStatus } from '../../types';
 import { ORDER_STATUSES } from '../../utils/constants';
-import { formatPrice } from '../../utils/format';
+import { formatPrice, formatDate } from '../../utils/format';
 import { colors } from '../../theme/tokens';
 
 export default function AdminOrdersPage() {
@@ -83,7 +83,7 @@ export default function AdminOrdersPage() {
                       >
                         <TableCell sx={{ fontWeight: 600 }}>#{o.orderNo}</TableCell>
                         <TableCell>{o.customerName}</TableCell>
-                        <TableCell>{o.date}</TableCell>
+                        <TableCell>{formatDate(o.date)}</TableCell>
                         <TableCell className="tabular-nums" sx={{ fontWeight: 600 }}>
                           {formatPrice(o.total)}
                         </TableCell>
@@ -107,7 +107,7 @@ export default function AdminOrdersPage() {
                     #{selected.orderNo}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    {selected.date}
+                    {formatDate(selected.date)}
                   </Typography>
                 </Box>
                 <Box>

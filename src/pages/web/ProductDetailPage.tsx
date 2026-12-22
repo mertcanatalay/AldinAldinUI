@@ -17,13 +17,16 @@ import PageTitle from '../../components/common/PageTitle';
 import QuantityStepper from '../../components/common/QuantityStepper';
 import EmptyState from '../../components/common/EmptyState';
 import SectionCard from '../../components/common/SectionCard';
-import { formatPrice } from '../../utils/format';
+import ReviewForm from '../../components/product/ReviewForm';
+import { useAuth } from '../../context/AuthContext';
+import { formatDate, formatPrice } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
 export default function ProductDetailPage() {
   const { id = '' } = useParams();
   const { data: product, loading } = useAsync(() => productService.getById(id), [id]);
-  const { data: reviews = [] } = useAsync(() => productService.getReviews(id), [id]);
+  const { data: reviews = [], setData: setReviews } = useAsync(() => productService.getReviews(id), [id]);
+  const { user } = useAuth();
   const { addToCart, isFavorite, toggleFavorite } = useShop();
 
   const [quantity, setQuantity] = useState(1);
@@ -214,15 +217,23 @@ export default function ProductDetailPage() {
             </Typography>
           }
         >
+          {user?.role === 'buyer' && <ReviewForm productId={product.id} onCreated={(r) => setReviews([r, ...reviews])} />}
           {reviews.length === 0 && (
             <Typography variant="body2" color="text.secondary">
               Henüz yorum yapılmamış.
             </Typography>
           )}
           {reviews.map((r) => (
-            <Box key={r.author} sx={{ p: 4, borderRadius: `${radius.md}px`, bgcolor: colors.surfaceContainerLow }}>
+            <Box key={r.id ?? r.author} sx={{ p: 4, borderRadius: `${radius.md}px`, bgcolor: colors.surfaceContainerLow }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-                <Typography variant="subtitle1">{r.author}</Typography>
+                <Typography variant="subtitle1">
+                  {r.author}
+                  {r.date && (
+                    <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 2 }}>
+                      {formatDate(r.date)}
+                    </Typography>
+                  )}
+                </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   <Star sx={{ fontSize: 16, color: colors.secondaryContainer }} />
                   <Typography variant="subtitle2" className="tabular-nums">
@@ -233,6 +244,12 @@ export default function ProductDetailPage() {
               <Typography variant="body2" color="text.secondary">
                 {r.comment}
               </Typography>
+              {r.reply && (
+                <Box sx={{ mt: 3, pl: 3, borderLeft: `3px solid ${colors.primary}` }}>
+                  <Typography variant="caption" color="text.secondary">Satıcı yanıtı</Typography>
+                  <Typography variant="body2">{r.reply}</Typography>
+                </Box>
+              )}
             </Box>
           ))}
         </SectionCard>

@@ -14,7 +14,7 @@ import AdminTopbar from '../../components/layout/AdminTopbar';
 import SectionCard from '../../components/common/SectionCard';
 import StatusChip from '../../components/common/StatusChip';
 import PageLoader from '../../components/common/PageLoader';
-import { formatPrice } from '../../utils/format';
+import { formatPrice, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
 function StatCard({ label, value, hint, icon, positive }: { label: string; value: string; hint: string; icon: ReactNode; positive?: boolean }) {
@@ -41,7 +41,7 @@ function StatCard({ label, value, hint, icon, positive }: { label: string; value
 export default function DashboardPage() {
   const { data: stats, loading } = useAsync(() => orderService.getDashboard());
   const { data: orders = [] } = useAsync(() => orderService.getStoreOrders());
-  const { data: products = [] } = useAsync(() => productService.getAll());
+  const { data: products = [] } = useAsync(() => productService.getSellerProducts());
 
   const critical = products.filter((p) => p.stock <= 6).sort((a, b) => a.stock - b.stock).slice(0, 3);
   const maxWeekly = Math.max(...(stats?.weeklyRevenue.map((d) => d.value) ?? [1]));
@@ -169,7 +169,7 @@ export default function DashboardPage() {
                   <TableRow key={o.orderNo} hover>
                     <TableCell sx={{ fontWeight: 600 }}>#{o.orderNo}</TableCell>
                     <TableCell>{o.customerName}</TableCell>
-                    <TableCell>{o.date}</TableCell>
+                    <TableCell>{formatDate(o.date)}</TableCell>
                     <TableCell>{o.items.length} ürün</TableCell>
                     <TableCell className="tabular-nums" sx={{ fontWeight: 600 }}>
                       {formatPrice(o.total)}

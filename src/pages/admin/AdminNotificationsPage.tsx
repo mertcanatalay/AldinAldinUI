@@ -14,6 +14,7 @@ import PageLoader from '../../components/common/PageLoader';
 import EmptyState from '../../components/common/EmptyState';
 import type { NotificationType } from '../../types';
 import { colors, radius } from '../../theme/tokens';
+import { formatDate } from '../../utils/format';
 
 const ICONS: Record<NotificationType, ReactNode> = {
   order: <ShoppingBagOutlined />,
@@ -67,7 +68,7 @@ export default function AdminNotificationsPage() {
                 <Box sx={{ flex: 1 }}>
                   <Typography variant="subtitle1">{n.title}</Typography>
                   <Typography variant="body2" color="text.secondary">{n.message}</Typography>
-                  <Typography variant="caption" color="text.secondary">{n.date}</Typography>
+                  <Typography variant="caption" color="text.secondary">{formatDate(n.date, true)}</Typography>
                 </Box>
                 {!n.read && <Box aria-label="Okunmadı" sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: colors.secondary, mt: 2 }} />}
               </Box>
