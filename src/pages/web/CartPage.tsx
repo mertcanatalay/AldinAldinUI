@@ -45,7 +45,7 @@ export default function CartPage() {
       <Box sx={{ display: 'grid', gap: 6, gridTemplateColumns: { xs: '1fr', md: '1fr 360px' }, alignItems: 'start' }}>
         <Box component="section" sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {cart.map(({ product, quantity, color }) => (
-            <Paper key={product.id} variant="outlined" sx={{ p: 4, display: 'flex', gap: 4, alignItems: 'center' }}>
+            <Paper key={`${product.id}:${color ?? ''}`} variant="outlined" sx={{ p: 4, display: 'flex', gap: 4, alignItems: 'center' }}>
               <Box
                 component={Link}
                 to={`/product/${product.id}`}
@@ -64,12 +64,12 @@ export default function CartPage() {
                   {product.freeShipping ? 'Ücretsiz Kargo' : '24 Saatte Kargoda'}
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2, gap: 3, flexWrap: 'wrap' }}>
-                  <QuantityStepper size="small" value={quantity} max={product.stock} onChange={(q) => updateQuantity(product.id, q)} />
+                  <QuantityStepper size="small" value={quantity} max={product.stock} onChange={(q) => updateQuantity(product.id, q, color)} />
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Typography variant="h4" className="tabular-nums">
                       {formatPrice(product.price * quantity)}
                     </Typography>
-                    <IconButton aria-label="Sepetten çıkar" onClick={() => removeFromCart(product.id)} sx={{ color: colors.error }}>
+                    <IconButton aria-label="Sepetten çıkar" onClick={() => removeFromCart(product.id, color)} sx={{ color: colors.error }}>
                       <DeleteOutline />
                     </IconButton>
                   </Box>

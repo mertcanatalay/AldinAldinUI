@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import { addressService } from '../../api/services/addressService';
 import { orderService } from '../../api/services/orderService';
 import { useAsync } from '../../hooks/useAsync';
-import { useShop } from '../../context/ShopContext';
+import { SAME_DAY_SHIPPING_FEE, useShop } from '../../context/ShopContext';
 import PageTitle from '../../components/common/PageTitle';
 import SectionCard from '../../components/common/SectionCard';
 import OptionCard from '../../components/common/OptionCard';
@@ -14,7 +14,6 @@ import OrderSummaryCard from '../../components/common/OrderSummaryCard';
 import { formatPrice } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
-const SAME_DAY_FEE = 49;
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
@@ -31,7 +30,7 @@ export default function CheckoutPage() {
 
   if (cart.length === 0 && !submitting) return <Navigate to="/cart" replace />;
 
-  const shippingCost = shipping === 'sameDay' ? SAME_DAY_FEE : shippingFee;
+  const shippingCost = shipping === 'sameDay' ? SAME_DAY_SHIPPING_FEE : shippingFee;
   const total = cartTotal + shippingCost;
 
   const onSubmit = async (e: FormEvent) => {
@@ -100,7 +99,7 @@ export default function CheckoutPage() {
                 onSelect={() => setShipping('sameDay')}
                 title="Aynı Gün Kurye"
                 description="Bugün 18:00-22:00"
-                trailing={formatPrice(SAME_DAY_FEE)}
+                trailing={formatPrice(SAME_DAY_SHIPPING_FEE)}
               />
             </Box>
           </SectionCard>
@@ -165,8 +164,8 @@ export default function CheckoutPage() {
           total={total}
           header={
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {cart.map(({ product, quantity }) => (
-                <Box key={product.id} sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
+              {cart.map(({ product, quantity, color }) => (
+                <Box key={`${product.id}:${color ?? ''}`} sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
                   <Box
                     component="img"
                     src={product.image}
