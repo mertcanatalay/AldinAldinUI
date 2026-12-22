@@ -42,7 +42,7 @@ export default function FilterSidebar({ products, value, onChange, compact }: Pr
                 key={c ?? 'all'}
                 component="button"
                 type="button"
-                onClick={() => set({ category: c })}
+                onClick={() => set({ category: c, subCategory: null })}
                 sx={{
                   all: 'unset',
                   cursor: 'pointer',

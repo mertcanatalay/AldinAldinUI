@@ -2,6 +2,7 @@ import type { Category, Product } from '../types';
 
 export interface ProductFilters {
   category: Category | null;
+  subCategory: string | null;
   minPrice: string;
   maxPrice: string;
   brands: string[];
@@ -13,6 +14,7 @@ export interface ProductFilters {
 
 export const emptyFilters: ProductFilters = {
   category: null,
+  subCategory: null,
   minPrice: '',
   maxPrice: '',
   brands: [],
@@ -26,6 +28,7 @@ export function applyFilters(products: Product[], f: ProductFilters) {
   return products.filter(
     (p) =>
       (!f.category || p.category === f.category) &&
+      (!f.subCategory || p.subCategory === f.subCategory) &&
       (!f.minPrice || p.price >= Number(f.minPrice)) &&
       (!f.maxPrice || p.price <= Number(f.maxPrice)) &&
       (f.brands.length === 0 || f.brands.includes(p.brand)) &&

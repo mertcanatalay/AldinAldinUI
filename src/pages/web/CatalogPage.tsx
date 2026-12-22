@@ -5,6 +5,7 @@ import { useSearchParams } from 'react-router';
 import { productService } from '../../api/services/productService';
 import { useAsync } from '../../hooks/useAsync';
 import FilterSidebar from '../../components/product/FilterSidebar';
+import SubCategoryChips from '../../components/product/SubCategoryChips';
 import SortSelect from '../../components/product/SortSelect';
 import { applyFilters, emptyFilters, sortProducts, type ProductFilters, type SortKey } from '../../utils/productFilters';
 import ProductGrid from '../../components/product/ProductGrid';
@@ -15,7 +16,7 @@ import type { Category } from '../../types';
 
 const activeLabels = (f: ProductFilters) => {
   const list: { label: string; clear: Partial<ProductFilters> }[] = [];
-  if (f.category) list.push({ label: f.category, clear: { category: null } });
+  if (f.category) list.push({ label: f.category, clear: { category: null, subCategory: null } });
   if (f.minPrice || f.maxPrice) list.push({ label: `${f.minPrice || 0} – ${f.maxPrice || '∞'} ₺`, clear: { minPrice: '', maxPrice: '' } });
   f.brands.forEach((b) => list.push({ label: b, clear: { brands: f.brands.filter((x) => x !== b) } }));
   if (f.minRating) list.push({ label: `${f.minRating}+ puan`, clear: { minRating: null } });
@@ -29,18 +30,21 @@ export default function CatalogPage() {
   const [params, setParams] = useSearchParams();
   const search = params.get('q') ?? '';
   const categoryParam = params.get('category') as Category | null;
+  const subParam = categoryParam ? params.get('sub') : null;
 
   const { data: products = [], loading } = useAsync(() => productService.getAll({ search }), [search]);
   const [otherFilters, setOtherFilters] = useState<ProductFilters>(emptyFilters);
   const [sort, setSort] = useState<SortKey>('recommended');
-  // Kategori URL'de tutulur (üst menü linkleriyle senkron kalır)
-  const filters = useMemo(() => ({ ...otherFilters, category: categoryParam }), [otherFilters, categoryParam]);
+  // Kategori / alt kategori URL'de tutulur (üst menü linkleriyle senkron kalır)
+  const filters = useMemo(() => ({ ...otherFilters, category: categoryParam, subCategory: subParam }), [otherFilters, categoryParam, subParam]);
 
   const changeFilters = (f: ProductFilters) => {
     setOtherFilters(f);
     const next = new URLSearchParams(params);
     if (f.category) next.set('category', f.category);
     else next.delete('category');
+    if (f.category && f.subCategory) next.set('sub', f.subCategory);
+    else next.delete('sub');
     setParams(next, { replace: true });
   };
 
@@ -51,10 +55,19 @@ export default function CatalogPage() {
     <Container maxWidth="lg" sx={{ py: 8 }}>
       <PageTitle
         breadcrumbs={[{ label: 'Ana Sayfa', to: '/' }, { label: 'Ürün Kataloğu' }]}
-        title={search ? `"${search}" için sonuçlar` : (filters.category ?? 'Tüm Ürünler')}
+        title={search ? `"${search}" için sonuçlar` : (filters.subCategory ?? filters.category ?? 'Tüm Ürünler')}
         meta={`${visible.length} ürün`}
         action={<SortSelect value={sort} onChange={setSort} options={['recommended', 'priceAsc', 'priceDesc', 'mostReviewed']} />}
       />
+
+      {filters.category && (
+        <SubCategoryChips
+          category={filters.category}
+          value={filters.subCategory}
+          products={products}
+          onChange={(subCategory) => changeFilters({ ...filters, subCategory })}
+        />
+      )}
 
       {chips.length > 0 && (
         <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 6 }}>
