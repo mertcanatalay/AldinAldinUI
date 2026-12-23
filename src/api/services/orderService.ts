@@ -31,8 +31,14 @@ export const orderService = {
     return mockResponse(storeOrders);
   },
 
-  async updateStatus(orderNo: string, status: OrderStatus): Promise<void> {
-    if (!USE_MOCK) await axiosClient.patch(`/seller/orders/${orderNo}`, { status });
+  async getStoreOrderByNo(orderNo: string): Promise<Order | undefined> {
+    if (!USE_MOCK) return (await axiosClient.get<Order>(`/seller/orders/${orderNo}`)).data;
+    return mockResponse(storeOrders.find((o) => o.orderNo === orderNo));
+  },
+
+  /** Kargoda durumunda kargo firması ve takip no da gönderilir */
+  async updateStatus(orderNo: string, status: OrderStatus, cargo?: { cargoCompany: string; trackingNo: string }): Promise<void> {
+    if (!USE_MOCK) await axiosClient.patch(`/seller/orders/${orderNo}`, { status, ...cargo });
     else await mockResponse(null);
   },
 

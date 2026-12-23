@@ -17,3 +17,5 @@ export const ORDER_STATUSES: OrderStatus[] = ['Hazırlanıyor', 'Kargoda', 'Tesl
 export const RETURN_REASONS: ReturnReason[] = ['Hasarlı ürün', 'Yanlış ürün', 'Beklentimi karşılamadı', 'Beden / renk uymadı', 'Diğer'];
 
 export const RETURN_STATUSES: ReturnStatus[] = ['Talep Alındı', 'Onaylandı', 'Reddedildi', 'İade Edildi'];
+
+export const CARGO_COMPANIES = ['Yurtiçi Kargo', 'Aras Kargo', 'MNG Kargo', 'PTT Kargo', 'Sürat Kargo'];

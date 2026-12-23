@@ -1,5 +1,6 @@
 import { Box } from '@mui/material';
-import { Outlet } from 'react-router';
+import NavigationProgress from '../components/common/NavigationProgress';
+import PageTransition from '../components/common/PageTransition';
 import SellerSidebar from '../components/layout/SellerSidebar';
 import ScrollToTop from '../components/common/ScrollToTop';
 import { colors } from '../theme/tokens';
@@ -8,10 +9,11 @@ import { colors } from '../theme/tokens';
 export default function SellerLayout() {
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: colors.surfaceContainerLow }}>
+      <NavigationProgress />
       <ScrollToTop />
       <SellerSidebar />
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <Outlet />
+        <PageTransition flex />
       </Box>
     </Box>
   );

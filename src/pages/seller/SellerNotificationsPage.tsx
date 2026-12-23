@@ -26,6 +26,15 @@ const ICONS: Record<NotificationType, ReactNode> = {
   system: <InfoOutlined />,
 };
 
+/**
+ * Eski bildirimler satıcı paneli /admin altındayken oluşturuldu; onları güncel /seller adreslerine çevirir.
+ * (Eski stok uyarısı linki /admin/products/{id} hiç var olmayan bir sayfaydı -> düzenleme sayfası.)
+ */
+const sellerLink = (link?: string | null) =>
+  link
+    ?.replace(/^\/admin\/products\/([^/]+)$/, '/seller/products/$1/edit')
+    .replace(/^\/admin(?=\/|$)/, '/seller') || undefined;
+
 export default function SellerNotificationsPage() {
   const { data: items = [], setData, loading } = useAsync(() => notificationService.getSellerNotifications());
   const unread = items.filter((n) => !n.read).length;
@@ -55,7 +64,7 @@ export default function SellerNotificationsPage() {
               <Box
                 key={n.id}
                 component={n.link ? Link : 'div'}
-                to={n.link}
+                to={sellerLink(n.link)}
                 onClick={() => !n.read && setData(items.map((x) => (x.id === n.id ? { ...x, read: true } : x)))}
                 sx={{
                   display: 'flex',

@@ -15,10 +15,9 @@ import StatusChip from '../../components/common/StatusChip';
 import OrderItemsCard from '../../components/order/OrderItemsCard';
 import InfoList from '../../components/order/InfoList';
 import type { Order, OrderStatus } from '../../types';
-import { ORDER_STATUSES } from '../../utils/constants';
+import { ORDER_STATUSES, CARGO_COMPANIES } from '../../utils/constants';
 import { formatDate } from '../../utils/format';
 
-const CARGO_COMPANIES = ['Yurtiçi Kargo', 'Aras Kargo', 'MNG Kargo', 'PTT Kargo', 'Sürat Kargo'];
 
 /** Durum + kargo bilgisi formu; sipariş yüklenince key ile sıfırlanır */
 function FulfillmentForm({ order, onSaved }: { order: Order; onSaved: (o: Order) => void }) {
@@ -31,8 +30,9 @@ function FulfillmentForm({ order, onSaved }: { order: Order; onSaved: (o: Order)
   const save = async () => {
     setSaving(true);
     try {
-      await orderService.updateStatus(order.orderNo, status);
-      onSaved({ ...order, status, ...(needsCargo ? { cargoCompany, trackingNo } : {}) });
+      await orderService.updateStatus(order.orderNo, status, needsCargo ? { cargoCompany, trackingNo: trackingNo.trim() } : undefined);
+      // sunucudaki güncel hali göster (yerel tahmin değil)
+      onSaved((await orderService.getStoreOrderByNo(order.orderNo)) ?? { ...order, status });
       toast.success(`#${order.orderNo} güncellendi`);
     } finally {
       setSaving(false);
@@ -67,7 +67,7 @@ function FulfillmentForm({ order, onSaved }: { order: Order; onSaved: (o: Order)
 
 export default function SellerOrderDetailPage() {
   const { orderNo = '' } = useParams();
-  const { data: order, setData, loading } = useAsync(() => orderService.getByNo(orderNo), [orderNo]);
+  const { data: order, setData, loading } = useAsync(() => orderService.getStoreOrderByNo(orderNo), [orderNo]);
 
   return (
     <>

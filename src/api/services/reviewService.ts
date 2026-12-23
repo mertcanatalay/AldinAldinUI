@@ -14,6 +14,12 @@ export const reviewService = {
     return mockResponse({ id: crypto.randomUUID(), author: 'Siz', rating, comment, date: new Date().toISOString() });
   },
 
+  /** Giriş yapmış alıcı bu ürüne yorum yazabilir mi */
+  async getEligibility(productId: string): Promise<{ canReview: boolean; reason?: string | null }> {
+    if (!USE_MOCK) return (await axiosClient.get(`/products/${productId}/reviews/eligibility`)).data;
+    return mockResponse({ canReview: true });
+  },
+
   async reply(id: string, reply: string): Promise<void> {
     if (!USE_MOCK) await axiosClient.post(`/seller/reviews/${id}/reply`, { reply });
     else await mockResponse(null);

@@ -1,6 +1,8 @@
 import { Box, Container, Typography } from '@mui/material';
-import { Link, Outlet, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import BrandLogo from '../components/common/BrandLogo';
+import NavigationProgress from '../components/common/NavigationProgress';
+import PageTransition from '../components/common/PageTransition';
 import { colors } from '../theme/tokens';
 
 const headerLinks: Record<string, { text: string; label: string; to: string }> = {
@@ -17,6 +19,7 @@ export default function AuthLayout() {
 
   return (
     <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: colors.surfaceContainerLow }}>
+      <NavigationProgress />
       <Box component="header" sx={{ bgcolor: colors.surfaceContainerLowest, borderBottom: `1px solid ${colors.outlineVariant}` }}>
         <Container maxWidth="lg" sx={{ height: 80, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <BrandLogo />
@@ -31,7 +34,7 @@ export default function AuthLayout() {
         </Container>
       </Box>
       <Box component="main" sx={{ flex: 1, display: 'flex', alignItems: 'center', py: 10 }}>
-        <Outlet />
+        <PageTransition />
       </Box>
     </Box>
   );

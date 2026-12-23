@@ -15,6 +15,8 @@ import StatusChip from '../../components/common/StatusChip';
 import OrderItemsCard from '../../components/order/OrderItemsCard';
 import InfoList from '../../components/order/InfoList';
 import ReturnRequestDialog from '../../components/account/ReturnRequestDialog';
+import ReviewDialog from '../../components/account/ReviewDialog';
+import { reviewService } from '../../api/services/reviewService';
 import type { OrderItem } from '../../types';
 import { formatDate } from '../../utils/format';
 
@@ -23,6 +25,20 @@ export default function OrderDetailPage() {
   const { data: order, setData, loading, reload } = useAsync(() => orderService.getByNo(orderNo), [orderNo]);
   useRealtimeEvent('orderUpdated', useCallback((e) => e.orderNo === orderNo && reload(), [orderNo, reload]));
   const [returnItem, setReturnItem] = useState<OrderItem | null>(null);
+  const [reviewItem, setReviewItem] = useState<OrderItem | null>(null);
+
+  // teslim edilen siparişte hangi ürünler henüz değerlendirilmemiş (productId -> yazabilir mi)
+  const delivered = order?.status === 'Teslim Edildi';
+  const productIds = delivered ? order.items.map((i) => i.productId) : [];
+  const { data: canReview = {}, setData: setCanReview } = useAsync(
+    async () =>
+      Object.fromEntries(
+        await Promise.all(
+          productIds.map(async (id) => [id, (await reviewService.getEligibility(id).catch(() => ({ canReview: false }))).canReview] as const),
+        ),
+      ) as Record<string, boolean>,
+    [productIds.join(',')],
+  );
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
@@ -68,7 +84,22 @@ export default function OrderDetailPage() {
           order={order}
           itemAction={
             order.status === 'Teslim Edildi'
-              ? (item) => <Button size="small" variant="outlined" color="inherit" onClick={() => setReturnItem(item)}>İade Talebi</Button>
+              ? (item) => (
+                  <Box sx={{ display: 'flex', gap: 2 }}>
+                    {canReview[item.productId] === false ? (
+                      <Button size="small" variant="outlined" color="inherit" disabled>
+                        Değerlendirildi
+                      </Button>
+                    ) : (
+                      <Button size="small" variant="contained" onClick={() => setReviewItem(item)} disabled={canReview[item.productId] === undefined}>
+                        Değerlendir
+                      </Button>
+                    )}
+                    <Button size="small" variant="outlined" color="inherit" onClick={() => setReturnItem(item)}>
+                      İade Talebi
+                    </Button>
+                  </Box>
+                )
               : undefined
           }
         />
@@ -89,6 +120,12 @@ export default function OrderDetailPage() {
           </SectionCard>
         </Box>
       </Box>
+
+      <ReviewDialog
+        item={reviewItem}
+        onClose={() => setReviewItem(null)}
+        onReviewed={(id) => setCanReview({ ...canReview, [id]: false })}
+      />
 
       <ReturnRequestDialog orderNo={order.orderNo} item={returnItem} onClose={() => setReturnItem(null)} />
 

@@ -7,23 +7,63 @@ import ManageAccountsOutlined from '@mui/icons-material/ManageAccountsOutlined';
 import AssignmentReturnOutlined from '@mui/icons-material/AssignmentReturnOutlined';
 import RateReviewOutlined from '@mui/icons-material/RateReviewOutlined';
 import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined';
-import { Link, NavLink, useNavigate } from 'react-router';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import BrandLogo from '../common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
+import { useRealtimeEvent } from '../../context/RealtimeContext';
+import { orderService } from '../../api/services/orderService';
+import { returnService } from '../../api/services/returnService';
+import { reviewService } from '../../api/services/reviewService';
+import { notificationService } from '../../api/services/notificationService';
 import { initials } from '../../utils/format';
 import { colors, motion, radius } from '../../theme/tokens';
 
 export const SELLER_SIDEBAR_WIDTH = 272;
 
-const items = [
+type BadgeKey = 'orders' | 'returns' | 'reviews' | 'notifications';
+type Badges = Partial<Record<BadgeKey, number>>;
+
+const items: { to: string; label: string; icon: React.ReactNode; end?: boolean; badge?: BadgeKey; hint?: string }[] = [
   { to: '/seller', label: 'Dashboard', icon: <DashboardOutlined />, end: true },
-  { to: '/seller/orders', label: 'Siparişler', icon: <ReceiptLongOutlined />, badge: 14 },
+  { to: '/seller/orders', label: 'Siparişler', icon: <ReceiptLongOutlined />, badge: 'orders', hint: 'hazırlanmayı bekleyen sipariş' },
   { to: '/seller/products', label: 'Ürünler', icon: <Inventory2Outlined /> },
-  { to: '/seller/returns', label: 'İadeler', icon: <AssignmentReturnOutlined />, badge: 1 },
-  { to: '/seller/reviews', label: 'Değerlendirmeler', icon: <RateReviewOutlined /> },
-  { to: '/seller/notifications', label: 'Bildirimler', icon: <NotificationsNoneOutlined />, badge: 3 },
+  { to: '/seller/returns', label: 'İadeler', icon: <AssignmentReturnOutlined />, badge: 'returns', hint: 'yanıt bekleyen iade talebi' },
+  { to: '/seller/reviews', label: 'Değerlendirmeler', icon: <RateReviewOutlined />, badge: 'reviews', hint: 'cevaplanmamış değerlendirme' },
+  { to: '/seller/notifications', label: 'Bildirimler', icon: <NotificationsNoneOutlined />, badge: 'notifications', hint: 'okunmamış bildirim' },
   { to: '/seller/account', label: 'Satıcı Hesabım', icon: <ManageAccountsOutlined /> },
 ];
+
+/** Menü rozetleri: gerçek verilerden "bekleyen iş" sayıları. Biri başarısız olursa diğerleri yine gösterilir. */
+function useSellerBadges(): Badges {
+  const [badges, setBadges] = useState<Badges>({});
+  const { pathname } = useLocation();
+
+  const load = useCallback(async () => {
+    const [orders, returns, reviews, notifications] = await Promise.allSettled([
+      orderService.getStoreOrders(),
+      returnService.getStoreReturns(),
+      reviewService.getStoreReviews(),
+      notificationService.getSellerNotifications(),
+    ]);
+    const count = <T,>(r: PromiseSettledResult<T[]>, pred: (x: T) => boolean) =>
+      r.status === 'fulfilled' ? r.value.filter(pred).length : undefined;
+    setBadges({
+      orders: count(orders, (o) => o.status === 'Hazırlanıyor'),
+      returns: count(returns, (r) => r.status === 'Talep Alındı'),
+      reviews: count(reviews, (r) => !r.reply),
+      notifications: count(notifications, (n) => !n.read),
+    });
+  }, []);
+
+  // sayfa değişince (örn. sipariş güncelleyip geri dönünce) ve canlı bildirim gelince tazele
+  useEffect(() => {
+    void load();
+  }, [load, pathname]);
+  useRealtimeEvent('notification', load);
+
+  return badges;
+}
 
 const linkSx = {
   display: 'flex',
@@ -46,6 +86,7 @@ const linkSx = {
 export default function SellerSidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const badges = useSellerBadges();
   const fullName = user?.role === 'seller' ? `${user.firstName} ${user.lastName}` : 'Ahmet Yılmaz';
 
   return (
@@ -68,19 +109,23 @@ export default function SellerSidebar() {
         <BrandLogo to="/seller" subtitle="Yönetim Paneli" />
       </Box>
       <Box component="nav" sx={{ display: 'grid', gap: 1, mt: 8 }}>
-        {items.map((i) => (
+        {items.map((i) => {
+          const count = i.badge ? badges[i.badge] : undefined;
+          return (
           <Box key={i.to} component={NavLink} to={i.to} end={i.end} sx={linkSx}>
             {i.icon}
             <Box sx={{ flex: 1 }}>{i.label}</Box>
-            {i.badge && (
+            {!!count && (
               <Chip
-                label={i.badge}
+                title={`${count} ${i.hint}`}
+                label={count > 99 ? '99+' : count}
                 size="small"
                 sx={{ height: 20, fontSize: 11, bgcolor: colors.surfaceContainerHigh, color: colors.onSurfaceVariant }}
               />
             )}
           </Box>
-        ))}
+          );
+        })}
       </Box>
 
       <Box sx={{ mt: 'auto', display: 'grid', gap: 3 }}>

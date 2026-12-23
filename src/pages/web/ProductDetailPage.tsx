@@ -17,16 +17,13 @@ import PageTitle from '../../components/common/PageTitle';
 import QuantityStepper from '../../components/common/QuantityStepper';
 import EmptyState from '../../components/common/EmptyState';
 import SectionCard from '../../components/common/SectionCard';
-import ReviewForm from '../../components/product/ReviewForm';
-import { useAuth } from '../../context/AuthContext';
 import { formatDate, formatPrice } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
 export default function ProductDetailPage() {
   const { id = '' } = useParams();
   const { data: product, loading } = useAsync(() => productService.getById(id), [id]);
-  const { data: reviews = [], setData: setReviews } = useAsync(() => productService.getReviews(id), [id]);
-  const { user } = useAuth();
+  const { data: reviews = [] } = useAsync(() => productService.getReviews(id), [id]);
   const { addToCart, isFavorite, toggleFavorite } = useShop();
 
   const [quantity, setQuantity] = useState(1);
@@ -218,7 +215,6 @@ export default function ProductDetailPage() {
             </Typography>
           }
         >
-          {user?.role === 'buyer' && <ReviewForm productId={product.id} onCreated={(r) => setReviews([r, ...reviews])} />}
           {reviews.length === 0 && (
             <Typography variant="body2" color="text.secondary">
               Henüz yorum yapılmamış.

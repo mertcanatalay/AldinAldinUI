@@ -4,6 +4,9 @@ import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { theme } from './theme/theme';
 import { router } from './routes/router';
+import { prefetchPages } from './routes/pages';
+
+prefetchPages();
 import { AuthProvider } from './context/AuthContext';
 import { ShopProvider } from './context/ShopContext';
 import { RealtimeProvider } from './context/RealtimeContext';

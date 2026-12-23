@@ -9,7 +9,7 @@ import SellerTopbar from '../../components/layout/SellerTopbar';
 import StatusChip from '../../components/common/StatusChip';
 import PageLoader from '../../components/common/PageLoader';
 import type { OrderStatus } from '../../types';
-import { ORDER_STATUSES } from '../../utils/constants';
+import { CARGO_COMPANIES, ORDER_STATUSES } from '../../utils/constants';
 import { formatPrice, formatDate } from '../../utils/format';
 import { colors } from '../../theme/tokens';
 
@@ -21,6 +21,8 @@ export default function SellerOrdersPage() {
   const [selectedNo, setSelectedNo] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ orderNo: string; status: OrderStatus } | null>(null);
   const [saving, setSaving] = useState(false);
+  const [cargoCompany, setCargoCompany] = useState(CARGO_COMPANIES[0]!);
+  const [trackingNo, setTrackingNo] = useState('');
 
   const visible = useMemo(() => {
     const q = search.toLocaleLowerCase('tr-TR');
@@ -36,12 +38,16 @@ export default function SellerOrdersPage() {
   const newStatus = draft && draft.orderNo === selected?.orderNo ? draft.status : (selected?.status ?? 'Hazırlanıyor');
   const setNewStatus = (status: OrderStatus) => selected && setDraft({ orderNo: selected.orderNo, status });
 
+  const needsCargo = newStatus === 'Kargoda' && selected?.status !== 'Kargoda';
+
   const saveStatus = async () => {
     if (!selected) return;
     setSaving(true);
     try {
-      await orderService.updateStatus(selected.orderNo, newStatus);
-      setData(orders.map((o) => (o.orderNo === selected.orderNo ? { ...o, status: newStatus } : o)));
+      const cargo = needsCargo ? { cargoCompany, trackingNo: trackingNo.trim() } : undefined;
+      await orderService.updateStatus(selected.orderNo, newStatus, cargo);
+      setData(orders.map((o) => (o.orderNo === selected.orderNo ? { ...o, status: newStatus, ...cargo } : o)));
+      setTrackingNo('');
       toast.success(`#${selected.orderNo} durumu güncellendi`);
     } finally {
       setSaving(false);
@@ -151,7 +157,19 @@ export default function SellerOrdersPage() {
                     </MenuItem>
                   ))}
                 </TextField>
-                <Button variant="contained" size="large" onClick={saveStatus} loading={saving} disabled={newStatus === selected.status}>
+                {needsCargo && (
+                  <>
+                    <TextField select label="Kargo Firması" value={cargoCompany} onChange={(e) => setCargoCompany(e.target.value)}>
+                      {CARGO_COMPANIES.map((c) => (
+                        <MenuItem key={c} value={c}>
+                          {c}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                    <TextField label="Takip Numarası" required value={trackingNo} onChange={(e) => setTrackingNo(e.target.value)} />
+                  </>
+                )}
+                <Button variant="contained" size="large" onClick={saveStatus} loading={saving} disabled={newStatus === selected.status || (needsCargo && !trackingNo.trim())}>
                   Durumu Kaydet
                 </Button>
                 <Button component={Link} to={`/seller/orders/${selected.orderNo}`} color="primary">
