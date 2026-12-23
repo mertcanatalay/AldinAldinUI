@@ -42,15 +42,17 @@ function StatCard({ label, value, hint, icon, positive }: { label: string; value
 
 export default function DashboardPage() {
   const { data: stats, loading, reload: reloadStats } = useAsync(() => orderService.getDashboard());
-  const { data: orders = [], reload: reloadOrders } = useAsync(() => orderService.getStoreOrders());
-  const { data: products = [], reload: reloadProducts } = useAsync(() => productService.getSellerProducts());
+  // yalnızca gereken kadar: son 4 sipariş ve en az stoklu 3 teklif
+  const { data: recentOrders, reload: reloadOrders } = useAsync(() => orderService.getStoreOrders({ pageSize: 4 }));
+  const { data: lowStock, reload: reloadProducts } = useAsync(() => productService.getSellerProducts({ sort: 'stock', pageSize: 3 }));
+  const orders = recentOrders?.items ?? [];
   // yeni sipariş / kritik stok bildirimi: özet kartları canlı güncellenir
   useRealtimeEvent('notification', useCallback((n) => {
     if (n.type === 'order') { reloadStats(); reloadOrders(); }
     if (n.type === 'order' || n.type === 'stock') reloadProducts();
   }, [reloadStats, reloadOrders, reloadProducts]));
 
-  const critical = products.filter((p) => p.stock <= 6).sort((a, b) => a.stock - b.stock).slice(0, 3);
+  const critical = (lowStock?.items ?? []).filter((p) => p.stock <= 6);
   const maxWeekly = Math.max(...(stats?.weeklyRevenue.map((d) => d.value) ?? [1]));
   const weeklyTotal = stats?.weeklyRevenue.reduce((s, d) => s + d.value, 0) ?? 0;
 

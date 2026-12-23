@@ -24,22 +24,41 @@ export const emptyFilters: ProductFilters = {
   shipsToday: false,
 };
 
-export function applyFilters(products: Product[], f: ProductFilters) {
-  return products.filter(
-    (p) =>
-      (!f.category || p.category === f.category) &&
-      (!f.subCategory || p.subCategory === f.subCategory) &&
-      (!f.minPrice || p.price >= Number(f.minPrice)) &&
-      (!f.maxPrice || p.price <= Number(f.maxPrice)) &&
-      (f.brands.length === 0 || f.brands.includes(p.brand)) &&
-      (!f.minRating || p.rating >= f.minRating) &&
-      (!f.freeShipping || p.freeShipping) &&
-      (!f.inStock || p.stock > 0) &&
-      (!f.shipsToday || p.shipsToday),
-  );
+export type SortKey = 'recommended' | 'priceAsc' | 'priceDesc' | 'mostReviewed';
+
+/** API GET /products sorgu parametreleri (sunucuda filtrelenir ve sayfalanır) */
+export interface CatalogQuery {
+  category?: string;
+  subCategory?: string;
+  search?: string;
+  brands?: string[];
+  minPrice?: number;
+  maxPrice?: number;
+  minRating?: number;
+  freeShipping?: boolean;
+  shipsToday?: boolean;
+  inStock?: boolean;
+  sort?: SortKey;
+  page?: number;
+  pageSize?: number;
 }
 
-export type SortKey = 'recommended' | 'priceAsc' | 'priceDesc' | 'mostReviewed';
+/** Filtre panelinin durumunu API sorgusuna çevirir (boş değerler gönderilmez) */
+export function toCatalogQuery(f: ProductFilters, sort: SortKey, search?: string): CatalogQuery {
+  return {
+    category: f.category ?? undefined,
+    subCategory: (f.category && f.subCategory) || undefined,
+    search: search?.trim() || undefined,
+    brands: f.brands.length ? f.brands : undefined,
+    minPrice: f.minPrice ? Number(f.minPrice) : undefined,
+    maxPrice: f.maxPrice ? Number(f.maxPrice) : undefined,
+    minRating: f.minRating ?? undefined,
+    freeShipping: f.freeShipping || undefined,
+    shipsToday: f.shipsToday || undefined,
+    inStock: f.inStock || undefined,
+    sort: sort === 'recommended' ? undefined : sort,
+  };
+}
 
 export const SORT_LABELS: Record<SortKey, string> = {
   recommended: 'Önerilen',

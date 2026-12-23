@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import Logout from '@mui/icons-material/Logout';
 import { useAuth } from '../../context/AuthContext';
 import { useRealtimeEvent } from '../../context/RealtimeContext';
-import { notificationService } from '../../api/services/notificationService';
+import { orderService } from '../../api/services/orderService';
 import { useAsync } from '../../hooks/useAsync';
 import Search from '@mui/icons-material/Search';
 import { colors, radius } from '../../theme/tokens';
@@ -17,8 +17,8 @@ interface Props {
 
 export default function SellerTopbar({ title, searchPlaceholder = 'Sipariş veya ürün ara...', onSearch }: Props) {
   const { logout } = useAuth();
-  const { data: notifications = [], reload } = useAsync(() => notificationService.getSellerNotifications());
-  const unread = notifications.filter((n) => !n.read).length;
+  const { data: summary, reload } = useAsync(() => orderService.getSellerSummary());
+  const unread = summary?.unreadNotifications ?? 0;
   useRealtimeEvent('notification', reload);
   const navigate = useNavigate();
   return (

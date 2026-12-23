@@ -1,6 +1,8 @@
 import { axiosClient, mockResponse, USE_MOCK } from '../axiosClient';
 import { products, stores } from '../../data/mockData';
-import type { Product, SellerStore, Store } from '../../types';
+import type { Product, SellerStore, Store, Paged } from '../../types';
+import { mockPage } from '../mockPaging';
+import { sortProducts, type SortKey } from '../../utils/productFilters';
 
 /** PUT /seller/store gövdesi: istatistik alanları hariç SellerStore */
 export type UpdateStorePayload = Omit<SellerStore, 'id' | 'rating' | 'reviewCount' | 'productCount' | 'joinedAt' | 'logoUrl'>;
@@ -20,9 +22,18 @@ export const storeService = {
     return mockResponse(stores.find((s) => s.id === id));
   },
 
-  async getProducts(id: string): Promise<Product[]> {
-    if (!USE_MOCK) return (await axiosClient.get<Product[]>(`/stores/${id}/products`)).data;
-    return mockResponse(products.filter((p) => p.sellerId === id));
+  /** Mağazanın ürünleri (sayfalı; kartlarda mağazanın kendi fiyatı). counts: kategori sayıları */
+  async getProducts(
+    id: string,
+    query: { category?: string | null; search?: string; sort?: SortKey; page?: number; pageSize?: number } = {},
+  ): Promise<Paged<Product>> {
+    const params = { ...query, category: query.category ?? undefined, sort: query.sort === 'recommended' ? undefined : query.sort };
+    if (!USE_MOCK) return (await axiosClient.get<Paged<Product>>(`/stores/${id}/products`, { params })).data;
+    return mockPage(sortProducts(products.filter((p) => p.sellerId === id), query.sort ?? 'recommended'), {
+      ...query,
+      tab: (p) => p.category,
+      tabValue: query.category,
+    });
   },
 
   /** Satıcı paneli: giriş yapan satıcının mağazası (şirket + IBAN dahil) */

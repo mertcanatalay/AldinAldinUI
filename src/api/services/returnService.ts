@@ -1,6 +1,7 @@
 import { axiosClient, mockResponse, USE_MOCK } from '../axiosClient';
 import { returnRequests } from '../../data/mockData';
-import type { ReturnReason, ReturnRequest, ReturnStatus } from '../../types';
+import type { Paged, ReturnReason, ReturnRequest, ReturnStatus, SellerListQuery } from '../../types';
+import { mockPage } from '../mockPaging';
 
 export interface CreateReturnPayload {
   orderNo: string;
@@ -13,9 +14,12 @@ export interface CreateReturnPayload {
 
 export const returnService = {
   /** Müşterinin kendi iade talepleri */
-  async getMine(): Promise<ReturnRequest[]> {
-    if (!USE_MOCK) return (await axiosClient.get<ReturnRequest[]>('/returns/me')).data;
-    return mockResponse(returnRequests.filter((r) => r.customerName === 'Zeynep Kaya'));
+  async getMine(query: { orderNo?: string; page?: number; pageSize?: number } = {}): Promise<Paged<ReturnRequest>> {
+    if (!USE_MOCK) return (await axiosClient.get<Paged<ReturnRequest>>('/returns/me', { params: query })).data;
+    return mockPage(returnRequests.filter((r) => r.customerName === 'Zeynep Kaya'), {
+      ...query,
+      match: query.orderNo ? (r) => r.orderNo === query.orderNo : undefined,
+    });
   },
 
   async create(payload: CreateReturnPayload): Promise<ReturnRequest> {
@@ -25,9 +29,16 @@ export const returnService = {
   },
 
   /** Satıcı paneli */
-  async getStoreReturns(): Promise<ReturnRequest[]> {
-    if (!USE_MOCK) return (await axiosClient.get<ReturnRequest[]>('/seller/returns')).data;
-    return mockResponse(returnRequests);
+  /** Satıcının iade talepleri (sayfalı); counts: durum sayıları */
+  async getStoreReturns(query: SellerListQuery & { status?: ReturnStatus | 'Tümü' } = {}): Promise<Paged<ReturnRequest>> {
+    if (!USE_MOCK) return (await axiosClient.get<Paged<ReturnRequest>>('/seller/returns', { params: query })).data;
+    const q = query.search?.toLocaleLowerCase('tr-TR');
+    return mockPage(returnRequests, {
+      ...query,
+      match: (r) => !q || `${r.orderNo} ${r.customerName} ${r.productName}`.toLocaleLowerCase('tr-TR').includes(q),
+      tab: (r) => r.status,
+      tabValue: query.status,
+    });
   },
 
   async updateStatus(id: string, status: ReturnStatus): Promise<void> {

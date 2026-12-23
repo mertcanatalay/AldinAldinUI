@@ -1,17 +1,23 @@
 import { Box, Button, Paper, Typography } from '@mui/material';
 import AssignmentReturnOutlined from '@mui/icons-material/AssignmentReturnOutlined';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { returnService } from '../../api/services/returnService';
 import { useAsync } from '../../hooks/useAsync';
 import PageTitle from '../../components/common/PageTitle';
 import PageLoader from '../../components/common/PageLoader';
 import EmptyState from '../../components/common/EmptyState';
+import ListPagination from '../../components/common/ListPagination';
 import StatusChip from '../../components/common/StatusChip';
 import { formatPrice, formatDate } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
+const PAGE_SIZE = 10;
+
 export default function ReturnsPage() {
-  const { data: returns = [], loading } = useAsync(() => returnService.getMine());
+  const [page, setPage] = useState(1);
+  const { data: result, loading } = useAsync(() => returnService.getMine({ page, pageSize: PAGE_SIZE }), [page]);
+  const returns = result?.items ?? [];
 
   return (
     <>
@@ -19,7 +25,7 @@ export default function ReturnsPage() {
         title="İade Taleplerim"
         action={<Button component={Link} to="/returns-policy" color="primary">İade koşulları</Button>}
       />
-      {loading ? (
+      {loading && !result ? (
         <PageLoader />
       ) : returns.length === 0 ? (
         <EmptyState
@@ -44,6 +50,7 @@ export default function ReturnsPage() {
               <StatusChip status={r.status} />
             </Paper>
           ))}
+          <ListPagination page={page} pageSize={PAGE_SIZE} total={result?.total ?? 0} onChange={setPage} unit="talep" />
         </Box>
       )}
     </>

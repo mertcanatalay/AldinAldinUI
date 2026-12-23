@@ -11,10 +11,13 @@ import PageTitle from '../../components/common/PageTitle';
 import PageLoader from '../../components/common/PageLoader';
 import StatusChip from '../../components/common/StatusChip';
 import EmptyState from '../../components/common/EmptyState';
+import ListPagination from '../../components/common/ListPagination';
 import type { Order, OrderStatus } from '../../types';
 import { formatPrice, formatDate } from '../../utils/format';
 import { withOffer } from '../../utils/offers';
 import { colors, radius } from '../../theme/tokens';
+
+const PAGE_SIZE = 10;
 
 const FILTERS: (OrderStatus | 'Tümü')[] = ['Tümü', 'Hazırlanıyor', 'Kargoda', 'Teslim Edildi'];
 
@@ -30,12 +33,24 @@ function orderInfo(o: Order) {
 }
 
 export default function OrderHistoryPage() {
-  const { data: orders = [], loading, reload } = useAsync(() => orderService.getMyOrders());
-  useRealtimeEvent('orderUpdated', reload);
   const { addToCart } = useShop();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('Tümü');
-
-  const visible = filter === 'Tümü' ? orders : orders.filter((o) => o.status === filter);
+  const [page, setPage] = useState(1);
+  // durum filtresi ve sayfalama sunucuda
+  const { data: result, loading, reload } = useAsync(
+    () => orderService.getMyOrders({ status: filter === 'Tümü' ? undefined : filter, page, pageSize: PAGE_SIZE }),
+    [filter, page],
+  );
+  useRealtimeEvent('orderUpdated', reload);
+  const visible = result?.items ?? [];
+  const changeFilter = (f: (typeof FILTERS)[number]) => {
+    setFilter(f);
+    setPage(1);
+  };
+  const goToPage = (p: number) => {
+    setPage(p);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const buyAgain = async (o: Order) => {
     for (const item of o.items) {
@@ -57,14 +72,14 @@ export default function OrderHistoryPage() {
             size="small"
             variant={filter === f ? 'contained' : 'outlined'}
             color={filter === f ? 'primary' : 'inherit'}
-            onClick={() => setFilter(f)}
+            onClick={() => changeFilter(f)}
           >
-            {f === 'Tümü' ? `Tümü (${orders.length})` : f}
+            {f} ({result?.counts?.[f] ?? 0})
           </Button>
         ))}
       </Box>
 
-      {loading ? (
+      {loading && !result ? (
         <PageLoader />
       ) : visible.length === 0 ? (
         <EmptyState icon={<ReceiptLongOutlined />} title="Sipariş bulunamadı" actionLabel="Alışverişe Başla" actionTo="/products" />
@@ -128,6 +143,7 @@ export default function OrderHistoryPage() {
               </Box>
             </Paper>
           ))}
+          <ListPagination page={page} pageSize={PAGE_SIZE} total={result?.total ?? 0} onChange={goToPage} unit="sipariş" />
         </Box>
       )}
     </>

@@ -1,6 +1,6 @@
 import { Box, Button, Checkbox, Divider, FormControlLabel, Paper, TextField, Typography } from '@mui/material';
 import Star from '@mui/icons-material/Star';
-import type { Category, Product } from '../../types';
+import type { CatalogFacets, Category } from '../../types';
 import { emptyFilters, type ProductFilters } from '../../utils/productFilters';
 import { CATEGORIES } from '../../utils/constants';
 import { colors, radius } from '../../theme/tokens';
@@ -12,7 +12,8 @@ const PRICE_PRESETS = [
 ];
 
 interface Props {
-  products: Product[];
+  /** Seçenekler ve sayılar sunucudan (GET /products/facets); yüklenirken boş */
+  facets?: CatalogFacets;
   value: ProductFilters;
   onChange: (value: ProductFilters) => void;
   /** Ana sayfadaki sade sürüm: marka/puan gizli */
@@ -25,10 +26,16 @@ const Heading = ({ children }: { children: string }) => (
   </Typography>
 );
 
-export default function FilterSidebar({ products, value, onChange, compact }: Props) {
+export default function FilterSidebar({ facets, value, onChange, compact }: Props) {
   const set = (patch: Partial<ProductFilters>) => onChange({ ...value, ...patch });
-  const brands = [...new Set(products.map((p) => p.brand))];
-  const countOf = (c: Category | null) => products.filter((p) => !c || p.category === c).length;
+  // seçili marka bu kapsamda ürünü kalmasa da listede kalır (kaldırılabilsin)
+  const brands = [
+    ...(facets?.brands ?? []),
+    ...value.brands.filter((b) => !facets?.brands.some((x) => x.name === b)).map((name) => ({ name, count: 0 })),
+  ];
+  const categoryCounts = facets?.categories ?? [];
+  const countOf = (c: Category | null) =>
+    c ? (categoryCounts.find((x) => x.name === c)?.count ?? 0) : categoryCounts.reduce((sum, x) => sum + x.count, 0);
 
   return (
     <Paper variant="outlined" sx={{ p: 5, position: { md: 'sticky' }, top: { md: 104 }, display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -111,11 +118,19 @@ export default function FilterSidebar({ products, value, onChange, compact }: Pr
           <Divider />
           <Box>
             <Heading>Marka</Heading>
-            {brands.map((b) => (
+            {brands.length === 0 && (
+              <Typography variant="body2" color="text.secondary">Marka bulunamadı</Typography>
+            )}
+            {brands.map(({ name: b, count }) => (
               <FormControlLabel
                 key={b}
                 sx={{ display: 'flex' }}
-                label={<Typography variant="body2">{b}</Typography>}
+                label={
+                  <Typography variant="body2">
+                    {b}{' '}
+                    <Box component="span" className="tabular-nums" sx={{ color: 'text.secondary' }}>({count})</Box>
+                  </Typography>
+                }
                 control={
                   <Checkbox
                     size="small"

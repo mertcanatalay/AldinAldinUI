@@ -1,4 +1,4 @@
-import { Box, Button, Chip, Container, Typography } from '@mui/material';
+import { Box, Button, Chip, Container, Pagination, Typography } from '@mui/material';
 import SearchOff from '@mui/icons-material/SearchOff';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
@@ -7,12 +7,14 @@ import { useAsync } from '../../hooks/useAsync';
 import FilterSidebar from '../../components/product/FilterSidebar';
 import SubCategoryChips from '../../components/product/SubCategoryChips';
 import SortSelect from '../../components/product/SortSelect';
-import { applyFilters, emptyFilters, sortProducts, type ProductFilters, type SortKey } from '../../utils/productFilters';
+import { emptyFilters, toCatalogQuery, type ProductFilters, type SortKey } from '../../utils/productFilters';
 import ProductGrid from '../../components/product/ProductGrid';
 import PageLoader from '../../components/common/PageLoader';
 import PageTitle from '../../components/common/PageTitle';
 import EmptyState from '../../components/common/EmptyState';
 import type { Category } from '../../types';
+
+const PAGE_SIZE = 24;
 
 const activeLabels = (f: ProductFilters) => {
   const list: { label: string; clear: Partial<ProductFilters> }[] = [];
@@ -32,12 +34,24 @@ export default function CatalogPage() {
   const categoryParam = params.get('category') as Category | null;
   const subParam = categoryParam ? params.get('sub') : null;
 
-  const { data: products = [], loading } = useAsync(() => productService.getAll({ search }), [search]);
+  const page = Math.max(1, Number(params.get('page')) || 1);
   const [otherFilters, setOtherFilters] = useState<ProductFilters>(emptyFilters);
   const [sort, setSort] = useState<SortKey>('recommended');
-  // Kategori / alt kategori URL'de tutulur (üst menü linkleriyle senkron kalır)
+  // Kategori / alt kategori / sayfa URL'de tutulur (üst menü linkleriyle senkron, paylaşılabilir, geri tuşu çalışır)
   const filters = useMemo(() => ({ ...otherFilters, category: categoryParam, subCategory: subParam }), [otherFilters, categoryParam, subParam]);
 
+  // filtreleme, sıralama ve sayfalama sunucuda
+  const query = { ...toCatalogQuery(filters, sort, search), page, pageSize: PAGE_SIZE };
+  const { data: result, loading } = useAsync(() => productService.getPage(query), [JSON.stringify(query)]);
+  const { data: facets } = useAsync(
+    () => productService.getFacets({ category: query.category, subCategory: query.subCategory, search: query.search }),
+    [query.category, query.subCategory, query.search],
+  );
+  const items = result?.items ?? [];
+  const total = result?.total ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  // filtre / sıralama değişince ilk sayfaya dönülür
   const changeFilters = (f: ProductFilters) => {
     setOtherFilters(f);
     const next = new URLSearchParams(params);
@@ -45,10 +59,29 @@ export default function CatalogPage() {
     else next.delete('category');
     if (f.category && f.subCategory) next.set('sub', f.subCategory);
     else next.delete('sub');
+    next.delete('page');
     setParams(next, { replace: true });
   };
+  const changeSort = (s: SortKey) => {
+    setSort(s);
+    const next = new URLSearchParams(params);
+    next.delete('page');
+    setParams(next, { replace: true });
+  };
+  const goToPage = (p: number) => {
+    const next = new URLSearchParams(params);
+    if (p > 1) next.set('page', String(p));
+    else next.delete('page');
+    setParams(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-  const visible = useMemo(() => sortProducts(applyFilters(products, filters), sort), [products, filters, sort]);
+  const firstPageHref = (() => {
+    const next = new URLSearchParams(params);
+    next.delete('page');
+    return `/products${next.size ? `?${next}` : ''}`;
+  })();
+
   const chips = activeLabels(filters);
 
   return (
@@ -56,15 +89,15 @@ export default function CatalogPage() {
       <PageTitle
         breadcrumbs={[{ label: 'Ana Sayfa', to: '/' }, { label: 'Ürün Kataloğu' }]}
         title={search ? `"${search}" için sonuçlar` : (filters.subCategory ?? filters.category ?? 'Tüm Ürünler')}
-        meta={`${visible.length} ürün`}
-        action={<SortSelect value={sort} onChange={setSort} options={['recommended', 'priceAsc', 'priceDesc', 'mostReviewed']} />}
+        meta={result ? `${total} ürün` : undefined}
+        action={<SortSelect value={sort} onChange={changeSort} options={['recommended', 'priceAsc', 'priceDesc', 'mostReviewed']} />}
       />
 
       {filters.category && (
         <SubCategoryChips
           category={filters.category}
           value={filters.subCategory}
-          products={products}
+          counts={facets?.subCategories ?? []}
           onChange={(subCategory) => changeFilters({ ...filters, subCategory })}
         />
       )}
@@ -84,13 +117,30 @@ export default function CatalogPage() {
       )}
 
       <Box sx={{ display: 'grid', gap: 6, gridTemplateColumns: { xs: '1fr', md: '280px 1fr' }, alignItems: 'start' }}>
-        <FilterSidebar products={products} value={filters} onChange={changeFilters} />
-        {loading ? (
+        <FilterSidebar facets={facets} value={filters} onChange={changeFilters} />
+        {loading && !result ? (
           <PageLoader />
-        ) : visible.length === 0 ? (
-          <EmptyState icon={<SearchOff />} title="Ürün bulunamadı" description="Filtreleri değiştirerek tekrar deneyebilirsiniz." />
+        ) : items.length === 0 ? (
+          <EmptyState
+            icon={<SearchOff />}
+            title="Ürün bulunamadı"
+            description={page > 1 ? 'Bu sayfada ürün yok.' : 'Filtreleri değiştirerek tekrar deneyebilirsiniz.'}
+            actionLabel={page > 1 ? 'İlk sayfaya dön' : undefined}
+            actionTo={page > 1 ? firstPageHref : undefined}
+          />
         ) : (
-          <ProductGrid products={visible} />
+          // yeni sayfa yüklenirken eski sonuçlar soluk kalır (boş ekran yerine)
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6, opacity: loading ? 0.5 : 1, transition: 'opacity .2s' }} aria-busy={loading}>
+            <ProductGrid products={items} />
+            {pageCount > 1 && (
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+                <Pagination count={pageCount} page={Math.min(page, pageCount)} onChange={(_, p) => goToPage(p)} color="primary" shape="rounded" />
+                <Typography variant="caption" color="text.secondary" className="tabular-nums">
+                  {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, total)} / {total} ürün
+                </Typography>
+              </Box>
+            )}
+          </Box>
         )}
       </Box>
     </Container>

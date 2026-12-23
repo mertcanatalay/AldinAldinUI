@@ -1,11 +1,27 @@
 import { axiosClient, mockResponse, USE_MOCK } from '../axiosClient';
 import { products, reviews } from '../../data/mockData';
-import type { CatalogMatch, Category, Product, ProductStatus, Review } from '../../types';
+import type { CatalogFacets, CatalogMatch, Paged, Product, ProductStatus, Review, SellerListQuery } from '../../types';
+import { mockPage } from '../mockPaging';
+import { sortProducts, type CatalogQuery } from '../../utils/productFilters';
 import { slotSrc, type ImageSlot } from '../../utils/productImages';
 
-export interface ProductQuery {
-  category?: Category;
-  search?: string;
+/** Örnek veri modu (API adresi yoksa): sunucudaki filtre/sıralamanın aynısı tarayıcıda */
+function mockCatalog(q: CatalogQuery): Product[] {
+  const search = q.search?.toLocaleLowerCase('tr-TR');
+  const filtered = products.filter(
+    (p) =>
+      (!q.category || p.category === q.category) &&
+      (!q.subCategory || p.subCategory === q.subCategory) &&
+      (!search || `${p.name} ${p.brand} ${p.category}`.toLocaleLowerCase('tr-TR').includes(search)) &&
+      (!q.brands?.length || q.brands.includes(p.brand)) &&
+      (q.minPrice == null || p.price >= q.minPrice) &&
+      (q.maxPrice == null || p.price <= q.maxPrice) &&
+      (q.minRating == null || p.rating >= q.minRating) &&
+      (!q.freeShipping || p.freeShipping) &&
+      (!q.shipsToday || p.shipsToday) &&
+      (!q.inStock || p.stock > 0),
+  );
+  return sortProducts(filtered, q.sort ?? 'recommended');
 }
 
 export interface NewListing {
@@ -20,22 +36,45 @@ export interface NewListing {
 }
 
 export const productService = {
-  async getAll(query: ProductQuery = {}): Promise<Product[]> {
-    if (!USE_MOCK) return (await axiosClient.get<Product[]>('/products', { params: query })).data;
-    const search = query.search?.toLocaleLowerCase('tr-TR');
-    return mockResponse(
-      products.filter(
-        (p) =>
-          (!query.category || p.category === query.category) &&
-          (!search || `${p.name} ${p.brand} ${p.category}`.toLocaleLowerCase('tr-TR').includes(search)),
-      ),
-    );
+  /** Katalog: sunucuda filtrelenir, sıralanır ve sayfalanır */
+  async getPage(query: CatalogQuery): Promise<Paged<Product>> {
+    if (!USE_MOCK)
+      // brands=A&brands=B (ASP.NET List<string> bağlaması için köşeli parantezsiz)
+      return (await axiosClient.get<Paged<Product>>('/products', { params: query, paramsSerializer: { indexes: null } })).data;
+    const list = mockCatalog(query);
+    const page = query.page ?? 1;
+    const size = query.pageSize ?? 24;
+    return mockResponse({ items: list.slice((page - 1) * size, page * size), total: list.length, page, pageSize: size });
+  },
+
+  /** Filtre paneli: kategori / alt kategori / marka seçenekleri ve ürün sayıları */
+  async getFacets(query: Pick<CatalogQuery, 'category' | 'subCategory' | 'search'>): Promise<CatalogFacets> {
+    if (!USE_MOCK) return (await axiosClient.get<CatalogFacets>('/products/facets', { params: query })).data;
+    const count = (names: string[]) =>
+      [...names.reduce((m, n) => m.set(n, (m.get(n) ?? 0) + 1), new Map<string, number>())].map(([name, c]) => ({ name, count: c }));
+    const searched = mockCatalog({ search: query.search });
+    const inCategory = query.category ? searched.filter((p) => p.category === query.category) : searched;
+    const scoped = query.subCategory ? inCategory.filter((p) => p.subCategory === query.subCategory) : inCategory;
+    return mockResponse({
+      total: scoped.length,
+      categories: count(searched.map((p) => p.category)),
+      subCategories: query.category ? count(inCategory.flatMap((p) => (p.subCategory ? [p.subCategory] : []))) : [],
+      brands: count(scoped.map((p) => p.brand)),
+    });
   },
 
   /** Satıcı paneli: sadece giriş yapan satıcının ürünleri (taslak / arşiv dahil) */
-  async getSellerProducts(): Promise<Product[]> {
-    if (!USE_MOCK) return (await axiosClient.get<Product[]>('/seller/products')).data;
-    return mockResponse(products);
+  /** Satıcının teklifleri (sayfalı; taslak/arşiv dahil). sort=stock: en az stoklu önce; counts: kategori sayıları */
+  async getSellerProducts(query: SellerListQuery & { category?: string | null; sort?: 'stock' } = {}): Promise<Paged<Product>> {
+    if (!USE_MOCK) return (await axiosClient.get<Paged<Product>>('/seller/products', { params: { ...query, category: query.category ?? undefined } })).data;
+    const q = query.search?.toLocaleLowerCase('tr-TR');
+    const list = query.sort === 'stock' ? [...products].sort((a, b) => a.stock - b.stock) : products;
+    return mockPage(list, {
+      ...query,
+      match: (p) => !q || p.name.toLocaleLowerCase('tr-TR').includes(q) || p.sku.toLowerCase().includes(q),
+      tab: (p) => p.category,
+      tabValue: query.category,
+    });
   },
 
   /** Satıcı paneli: ürün + satıcının kendi teklifi (canEditCatalog ile) */
@@ -65,9 +104,16 @@ export const productService = {
     return mockResponse(products.find((p) => p.id === id));
   },
 
-  async getReviews(id: string): Promise<Review[]> {
-    if (!USE_MOCK) return (await axiosClient.get<Review[]>(`/products/${id}/reviews`)).data;
-    return mockResponse(reviews[id] ?? []);
+  /** Ürün yorumları (sayfalı, en yeni önce). rating: yalnızca o yıldız; counts: yıldız dağılımı; average: ortalama */
+  async getReviews(id: string, query: { rating?: number | null; page?: number; pageSize?: number } = {}): Promise<Paged<Review>> {
+    if (!USE_MOCK)
+      return (await axiosClient.get<Paged<Review>>(`/products/${id}/reviews`, { params: { ...query, rating: query.rating ?? undefined } })).data;
+    const all = reviews[id] ?? [];
+    const page = await mockPage(all, { ...query, match: query.rating ? (r) => r.rating === query.rating : undefined });
+    const counts: Record<string, number> = { Tümü: all.length };
+    for (let s = 1; s <= 5; s++) counts[s] = all.filter((r) => r.rating === s).length;
+    const avg = all.length ? all.reduce((s, r) => s + r.rating, 0) / all.length : 0;
+    return { ...page, counts, average: Math.round(avg * 10) / 10 };
   },
 
   /**

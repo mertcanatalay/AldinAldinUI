@@ -1,12 +1,14 @@
 import { Box, Button, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from '@mui/material';
 import AssignmentReturnOutlined from '@mui/icons-material/AssignmentReturnOutlined';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'react-toastify';
 import { returnService } from '../../api/services/returnService';
 import { useAsync } from '../../hooks/useAsync';
 import SellerTopbar from '../../components/layout/SellerTopbar';
 import PageLoader from '../../components/common/PageLoader';
+import ListPagination from '../../components/common/ListPagination';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import EmptyState from '../../components/common/EmptyState';
 import StatusChip from '../../components/common/StatusChip';
 import type { ReturnStatus } from '../../types';
@@ -23,26 +25,34 @@ const NEXT_ACTIONS: Partial<Record<ReturnStatus, { label: string; status: Return
   Onaylandı: [{ label: 'Ücreti İade Et', status: 'İade Edildi', color: 'success' }],
 };
 
+const PAGE_SIZE = 20;
+
 export default function SellerReturnsPage() {
-  const { data: returns = [], setData, loading } = useAsync(() => returnService.getStoreReturns());
   const [filter, setFilter] = useState<ReturnStatus | 'Tümü'>('Tümü');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const term = useDebouncedValue(search.trim());
   const [busyId, setBusyId] = useState<string | null>(null);
-
-  const visible = useMemo(() => {
-    const q = search.toLocaleLowerCase('tr-TR');
-    return returns.filter(
-      (r) =>
-        (filter === 'Tümü' || r.status === filter) &&
-        (!q || r.orderNo.toLowerCase().includes(q) || r.customerName.toLocaleLowerCase('tr-TR').includes(q) || r.productName.toLocaleLowerCase('tr-TR').includes(q)),
-    );
-  }, [returns, filter, search]);
+  // filtre, arama ve sayfalama sunucuda
+  const { data: result, loading, reload } = useAsync(
+    () => returnService.getStoreReturns({ status: filter, search: term || undefined, page, pageSize: PAGE_SIZE }),
+    [filter, term, page],
+  );
+  const visible = result?.items ?? [];
+  const changeFilter = (f: ReturnStatus | 'Tümü') => {
+    setFilter(f);
+    setPage(1);
+  };
+  const changeSearch = (s: string) => {
+    setSearch(s);
+    setPage(1);
+  };
 
   const update = async (id: string, status: ReturnStatus) => {
     setBusyId(id);
     try {
       await returnService.updateStatus(id, status);
-      setData(returns.map((r) => (r.id === id ? { ...r, status } : r)));
+      reload();   // liste ve sekme sayıları sunucudan güncel gelsin
       toast.success(`İade talebi: ${status}`);
     } finally {
       setBusyId(null);
@@ -51,16 +61,16 @@ export default function SellerReturnsPage() {
 
   return (
     <>
-      <SellerTopbar title="İade Talepleri" searchPlaceholder="Sipariş no, müşteri veya ürün..." onSearch={setSearch} />
+      <SellerTopbar title="İade Talepleri" searchPlaceholder="Sipariş no, müşteri veya ürün..." onSearch={changeSearch} />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
           {(['Tümü', ...RETURN_STATUSES] as const).map((f) => (
-            <Button key={f} size="small" variant={filter === f ? 'contained' : 'outlined'} color={filter === f ? 'primary' : 'inherit'} onClick={() => setFilter(f)}>
-              {f === 'Tümü' ? `Tümü (${returns.length})` : f}
+            <Button key={f} size="small" variant={filter === f ? 'contained' : 'outlined'} color={filter === f ? 'primary' : 'inherit'} onClick={() => changeFilter(f)}>
+              {f} ({result?.counts?.[f] ?? 0})
             </Button>
           ))}
         </Box>
-        {loading ? (
+        {loading && !result ? (
           <PageLoader />
         ) : visible.length === 0 ? (
           <EmptyState icon={<AssignmentReturnOutlined />} title="İade talebi bulunamadı" />
@@ -107,6 +117,9 @@ export default function SellerReturnsPage() {
                 </TableBody>
               </Table>
             </TableContainer>
+            <Box sx={{ p: 3, borderTop: `1px solid ${colors.outlineVariant}` }}>
+              <ListPagination page={page} pageSize={PAGE_SIZE} total={result?.total ?? 0} onChange={setPage} unit="talep" />
+            </Box>
           </Paper>
         )}
       </Box>

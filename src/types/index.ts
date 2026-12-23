@@ -285,3 +285,43 @@ export interface SellerStore {
   iban?: string;
   accountHolder?: string;
 }
+
+/** API PagedResult: items = istenen sayfa, total = filtreye uyan toplam */
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  /** Satıcı listeleri: sekme sayıları ("Tümü" dahil) */
+  counts?: Record<string, number> | null;
+  /** Satıcı yorumları: ortalama puan */
+  average?: number | null;
+}
+
+/** Satıcı listeleri ortak sorgusu */
+export interface SellerListQuery {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+}
+
+/** API SellerSummaryDto: menü rozetleri ve bildirim zili */
+export interface SellerSummary {
+  pendingOrders: number;
+  pendingReturns: number;
+  unansweredReviews: number;
+  unreadNotifications: number;
+}
+
+export interface FacetCount {
+  name: string;
+  count: number;
+}
+
+/** API CatalogFacetsDto: filtre paneli seçenekleri ve ürün sayıları */
+export interface CatalogFacets {
+  total: number;
+  categories: FacetCount[];
+  subCategories: FacetCount[];
+  brands: FacetCount[];
+}

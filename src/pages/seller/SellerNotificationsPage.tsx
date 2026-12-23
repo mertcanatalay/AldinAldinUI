@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Box, Button, Paper, Typography } from '@mui/material';
 import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined';
 import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined';
@@ -13,6 +13,7 @@ import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { useAsync } from '../../hooks/useAsync';
 import SellerTopbar from '../../components/layout/SellerTopbar';
 import PageLoader from '../../components/common/PageLoader';
+import ListPagination from '../../components/common/ListPagination';
 import EmptyState from '../../components/common/EmptyState';
 import type { NotificationType } from '../../types';
 import { colors, radius } from '../../theme/tokens';
@@ -35,15 +36,22 @@ const sellerLink = (link?: string | null) =>
     ?.replace(/^\/admin\/products\/([^/]+)$/, '/seller/products/$1/edit')
     .replace(/^\/admin(?=\/|$)/, '/seller') || undefined;
 
+const PAGE_SIZE = 20;
+
 export default function SellerNotificationsPage() {
-  const { data: items = [], setData, loading } = useAsync(() => notificationService.getSellerNotifications());
-  const unread = items.filter((n) => !n.read).length;
-  // yeni bildirim listenin başına anında eklenir
-  useRealtimeEvent('notification', useCallback((n) => setData([n, ...items]), [setData, items]));
+  const [page, setPage] = useState(1);
+  const { data: result, setData, loading, reload } = useAsync(
+    () => notificationService.getSellerNotifications({ page, pageSize: PAGE_SIZE }),
+    [page],
+  );
+  const items = result?.items ?? [];
+  const unread = result?.counts?.['Okunmamış'] ?? 0;
+  // yeni bildirim gelince liste ve okunmamış sayısı sunucudan tazelenir
+  useRealtimeEvent('notification', useCallback(() => reload(), [reload]));
 
   const markAllRead = async () => {
     await notificationService.markAllRead();
-    setData(items.map((n) => ({ ...n, read: true })));
+    if (result) setData({ ...result, items: items.map((n) => ({ ...n, read: true })), counts: { ...result.counts, Okunmamış: 0 } });
   };
 
   return (
@@ -54,7 +62,7 @@ export default function SellerNotificationsPage() {
           <Typography variant="body2" color="text.secondary">{unread > 0 ? `${unread} okunmamış bildirim` : 'Tüm bildirimler okundu'}</Typography>
           <Button sx={{ ml: 'auto' }} onClick={markAllRead} disabled={unread === 0}>Tümünü okundu işaretle</Button>
         </Box>
-        {loading ? (
+        {loading && !result ? (
           <PageLoader />
         ) : items.length === 0 ? (
           <EmptyState icon={<NotificationsNoneOutlined />} title="Bildiriminiz yok" />
@@ -65,7 +73,7 @@ export default function SellerNotificationsPage() {
                 key={n.id}
                 component={n.link ? Link : 'div'}
                 to={sellerLink(n.link)}
-                onClick={() => !n.read && setData(items.map((x) => (x.id === n.id ? { ...x, read: true } : x)))}
+                onClick={() => !n.read && result && setData({ ...result, items: items.map((x) => (x.id === n.id ? { ...x, read: true } : x)) })}
                 sx={{
                   display: 'flex',
                   gap: 4,
@@ -88,6 +96,7 @@ export default function SellerNotificationsPage() {
             ))}
           </Paper>
         )}
+        <ListPagination page={page} pageSize={PAGE_SIZE} total={result?.total ?? 0} onChange={setPage} unit="bildirim" />
       </Box>
     </>
   );

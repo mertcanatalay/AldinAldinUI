@@ -6,6 +6,7 @@ import { reviewService } from '../../api/services/reviewService';
 import { useAsync } from '../../hooks/useAsync';
 import SellerTopbar from '../../components/layout/SellerTopbar';
 import PageLoader from '../../components/common/PageLoader';
+import ListPagination from '../../components/common/ListPagination';
 import EmptyState from '../../components/common/EmptyState';
 import type { ProductReview } from '../../types';
 import { colors, radius } from '../../theme/tokens';
@@ -61,12 +62,23 @@ function ReviewCard({ review, onReplied }: { review: ProductReview; onReplied: (
   );
 }
 
-export default function SellerReviewsPage() {
-  const { data: reviews = [], setData, loading } = useAsync(() => reviewService.getStoreReviews());
-  const [filter, setFilter] = useState<Filter>('Tümü');
+const PAGE_SIZE = 20;
 
-  const visible = reviews.filter((r) => (filter === 'Yanıt Bekleyen' ? !r.reply : filter === 'Düşük Puanlı' ? r.rating <= 3 : true));
-  const average = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
+export default function SellerReviewsPage() {
+  const [filter, setFilter] = useState<Filter>('Tümü');
+  const [page, setPage] = useState(1);
+  // filtre ve sayfalama sunucuda; ortalama ve sayılar tüm yorumlar üzerinden gelir
+  const { data: result, setData, loading, reload } = useAsync(
+    () => reviewService.getStoreReviews({ filter: filter === 'Tümü' ? undefined : filter, page, pageSize: PAGE_SIZE }),
+    [filter, page],
+  );
+  const visible = result?.items ?? [];
+  const totalReviews = result?.counts?.['Tümü'] ?? 0;
+  const average = result?.average ?? 0;
+  const changeFilter = (f: Filter) => {
+    setFilter(f);
+    setPage(1);
+  };
 
   return (
     <>
@@ -74,27 +86,35 @@ export default function SellerReviewsPage() {
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
           {FILTERS.map((f) => (
-            <Button key={f} size="small" variant={filter === f ? 'contained' : 'outlined'} color={filter === f ? 'primary' : 'inherit'} onClick={() => setFilter(f)}>
-              {f}
+            <Button key={f} size="small" variant={filter === f ? 'contained' : 'outlined'} color={filter === f ? 'primary' : 'inherit'} onClick={() => changeFilter(f)}>
+              {f} ({result?.counts?.[f] ?? 0})
             </Button>
           ))}
-          {reviews.length > 0 && (
+          {totalReviews > 0 && (
             <Box sx={{ ml: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>
               <Rating value={average} precision={0.1} readOnly size="small" />
               <Typography variant="subtitle1" className="tabular-nums">{average.toFixed(1)}</Typography>
-              <Typography variant="body2" color="text.secondary">({reviews.length} değerlendirme)</Typography>
+              <Typography variant="body2" color="text.secondary">({totalReviews} değerlendirme)</Typography>
             </Box>
           )}
         </Box>
-        {loading ? (
+        {loading && !result ? (
           <PageLoader />
         ) : visible.length === 0 ? (
           <EmptyState icon={<RateReviewOutlined />} title="Değerlendirme bulunamadı" />
         ) : (
           <Box sx={{ display: 'grid', gap: 4 }}>
             {visible.map((r) => (
-              <ReviewCard key={r.id} review={r} onReplied={(reply) => setData(reviews.map((x) => (x.id === r.id ? { ...x, reply } : x)))} />
+              <ReviewCard
+                key={r.id}
+                review={r}
+                onReplied={(reply) => {
+                  if (result) setData({ ...result, items: visible.map((x) => (x.id === r.id ? { ...x, reply } : x)) });
+                  if (filter === 'Yanıt Bekleyen') reload();   // yanıtlanan bu sekmeden düşer, sayılar güncellenir
+                }}
+              />
             ))}
+            <ListPagination page={page} pageSize={PAGE_SIZE} total={result?.total ?? 0} onChange={setPage} unit="değerlendirme" />
           </Box>
         )}
       </Box>

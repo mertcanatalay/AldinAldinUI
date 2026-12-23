@@ -30,7 +30,12 @@ interface ShopContextValue {
   removeFromCart: (listingId: string, color?: string) => void;
   /** Sipariş sonrası: sunucu sepetini API zaten boşaltır, burada yalnızca yeniden yüklenir */
   clearCart: () => void;
+  /** Misafir favorileri (tarayıcıda). Giriş yapmış alıcıda boştur: liste sunucudan sayfalı gelir (favoriteService.getPage) */
   favorites: Product[];
+  /** Favoriler sunucuda (giriş yapmış alıcı) mı */
+  serverFavorites: boolean;
+  /** Favori ürün sayısı (misafir + hesap) */
+  favoriteCount: number;
   isFavorite: (productId: string) => boolean;
   toggleFavorite: (product: Product) => void;
 }
@@ -70,19 +75,20 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const [remote, setRemote] = useState<{ userId: string; cart: ServerCart } | null>(null);
   // favoriler: alıcı girişliyse hesapta (web + mobil ortak), misafirde tarayıcıda
   const [localFavs, setLocalFavs] = usePersistentState<Product[]>(FAV_KEY, []);
-  const [remoteFavs, setRemoteFavs] = useState<{ userId: string; items: Product[] } | null>(null);
+  // hesapta yalnızca Id'ler tutulur (kalp ikonları için); favoriler sayfası sunucudan sayfalı okur
+  const [remoteFavs, setRemoteFavs] = useState<{ userId: string; ids: string[] } | null>(null);
 
   // girişte: tarayıcıdaki favoriler hesaba aktarılır, yoksa hesaptaki liste yüklenir
   useEffect(() => {
     if (!isServer || !user) return;
     let active = true;
     const pending = JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]') as Product[];
-    const request = pending.length ? favoriteService.merge(pending.map((p) => p.id)) : favoriteService.get();
+    const request = pending.length ? favoriteService.merge(pending.map((p) => p.id)) : favoriteService.getIds();
     request
-      .then((items) => {
+      .then((ids) => {
         if (!active) return;
         if (pending.length) setLocalFavs([]);
-        setRemoteFavs({ userId: user.id, items });
+        setRemoteFavs({ userId: user.id, ids });
       })
       .catch(() => undefined);   // hata mesajını axios interceptor'ı gösterir
     return () => {
@@ -90,7 +96,8 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     };
   }, [isServer, user, setLocalFavs]);
 
-  const favorites = isServer ? (remoteFavs?.userId === user?.id ? remoteFavs!.items : []) : localFavs;
+  const favoriteIds = isServer ? (remoteFavs?.userId === user?.id ? remoteFavs!.ids : []) : localFavs.map((p) => p.id);
+  const favorites = isServer ? [] : localFavs;
 
   // girişte: misafir sepeti varsa sunucuya birleştir, yoksa sunucu sepetini yükle
   useEffect(() => {
@@ -172,7 +179,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setLocalCart([]);
   }, [isServer, runServer, setLocalCart]);
 
-  const isFavorite = useCallback((id: string) => favorites.some((p) => p.id === id), [favorites]);
+  const isFavorite = useCallback((id: string) => favoriteIds.includes(id), [favoriteIds]);
 
   const toggleFavorite = useCallback(
     (product: Product) => {
@@ -181,14 +188,14 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       if (!isServer || !user) return setLocalFavs(toggle);
 
       // anında göster, API başarısız olursa geri al
-      const wasFav = favorites.some((p) => p.id === product.id);
-      const before = favorites;
-      setRemoteFavs({ userId: user.id, items: toggle(favorites) });
+      const wasFav = favoriteIds.includes(product.id);
+      const before = favoriteIds;
+      setRemoteFavs({ userId: user.id, ids: wasFav ? before.filter((x) => x !== product.id) : [product.id, ...before] });
       (wasFav ? favoriteService.remove(product.id) : favoriteService.add(product.id)).catch(() =>
-        setRemoteFavs({ userId: user.id, items: before }),
+        setRemoteFavs({ userId: user.id, ids: before }),
       );
     },
-    [isServer, user, favorites, setLocalFavs],
+    [isServer, user, favoriteIds, setLocalFavs],
   );
 
   const value = useMemo<ShopContextValue>(() => {
@@ -205,10 +212,12 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       removeFromCart,
       clearCart,
       favorites,
+      serverFavorites: isServer,
+      favoriteCount: favoriteIds.length,
       isFavorite,
       toggleFavorite,
     };
-  }, [isServer, serverCart, localCart, favorites, addToCart, updateQuantity, removeFromCart, clearCart, isFavorite, toggleFavorite]);
+  }, [isServer, serverCart, localCart, favorites, favoriteIds.length, addToCart, updateQuantity, removeFromCart, clearCart, isFavorite, toggleFavorite]);
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }

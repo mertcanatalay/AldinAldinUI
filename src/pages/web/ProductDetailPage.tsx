@@ -17,14 +17,25 @@ import PageTitle from '../../components/common/PageTitle';
 import QuantityStepper from '../../components/common/QuantityStepper';
 import EmptyState from '../../components/common/EmptyState';
 import SectionCard from '../../components/common/SectionCard';
+import ListPagination from '../../components/common/ListPagination';
 import { formatDate, formatPrice, warrantyLabel } from '../../utils/format';
 import { withOffer } from '../../utils/offers';
 import { colors, radius } from '../../theme/tokens';
 
+const REVIEW_PAGE_SIZE = 5;
+
 export default function ProductDetailPage() {
   const { id = '' } = useParams();
   const { data: product, loading } = useAsync(() => productService.getById(id), [id]);
-  const { data: reviews = [] } = useAsync(() => productService.getReviews(id), [id]);
+  // yorumlar sayfalı: yıldız filtresi + sayfa sunucuda
+  const [reviewRating, setReviewRating] = useState<number | null>(null);
+  const [reviewPage, setReviewPage] = useState(1);
+  const { data: reviewResult, loading: reviewsLoading } = useAsync(
+    () => productService.getReviews(id, { rating: reviewRating, page: reviewPage, pageSize: REVIEW_PAGE_SIZE }),
+    [id, reviewRating, reviewPage],
+  );
+  const reviews = reviewResult?.items ?? [];
+  const reviewCounts = reviewResult?.counts ?? {};
   const { addToCart, isFavorite, toggleFavorite } = useShop();
 
   const [quantity, setQuantity] = useState(1);
@@ -274,9 +285,37 @@ export default function ProductDetailPage() {
             </Typography>
           }
         >
-          {reviews.length === 0 && (
+          {(reviewCounts['Tümü'] ?? 0) > 0 && (
+            <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mr: 2 }}>
+                <Star sx={{ color: colors.secondaryContainer }} />
+                <Typography variant="h5" className="tabular-nums">{(reviewResult?.average ?? 0).toFixed(1).replace('.', ',')}</Typography>
+                <Typography variant="body2" color="text.secondary">/ 5</Typography>
+              </Box>
+              {[null, 5, 4, 3, 2, 1].map((s) => {
+                const count = reviewCounts[s === null ? 'Tümü' : String(s)] ?? 0;
+                const active = reviewRating === s;
+                return (
+                  <Chip
+                    key={s ?? 'all'}
+                    size="small"
+                    clickable
+                    disabled={count === 0 && !active}
+                    color={active ? 'primary' : 'default'}
+                    variant={active ? 'filled' : 'outlined'}
+                    label={`${s === null ? 'Tümü' : `${s} ★`} (${count})`}
+                    onClick={() => {
+                      setReviewRating(s);
+                      setReviewPage(1);
+                    }}
+                  />
+                );
+              })}
+            </Box>
+          )}
+          {!reviewsLoading && reviews.length === 0 && (
             <Typography variant="body2" color="text.secondary">
-              Henüz yorum yapılmamış.
+              {reviewRating ? 'Bu puanla yapılmış yorum yok.' : 'Henüz yorum yapılmamış.'}
             </Typography>
           )}
           {reviews.map((r) => (
@@ -308,6 +347,7 @@ export default function ProductDetailPage() {
               )}
             </Box>
           ))}
+          <ListPagination page={reviewPage} pageSize={REVIEW_PAGE_SIZE} total={reviewResult?.total ?? 0} onChange={setReviewPage} unit="yorum" />
         </SectionCard>
       </Box>
     </Container>

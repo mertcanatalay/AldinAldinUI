@@ -1,5 +1,5 @@
 import { Box, Chip } from '@mui/material';
-import type { Category, Product } from '../../types';
+import type { Category, FacetCount } from '../../types';
 import { useAsync } from '../../hooks/useAsync';
 import { categoryService } from '../../api/services/categoryService';
 import { colors } from '../../theme/tokens';
@@ -7,18 +7,18 @@ import { colors } from '../../theme/tokens';
 interface Props {
   category: Category;
   value: string | null;
-  /** Sayımlar için: kategori dışındaki filtreler uygulanmadan önceki ürünler */
-  products: Product[];
+  /** Alt kategori ürün sayıları (GET /products/facets → subCategories) */
+  counts: FacetCount[];
   onChange: (subCategory: string | null) => void;
 }
 
 /** Seçili ana kategorinin alt kategorileri: ürün listesinin üstünde yatay kayan chip satırı */
-export default function SubCategoryChips({ category, value, products, onChange }: Props) {
+export default function SubCategoryChips({ category, value, counts, onChange }: Props) {
   const { data: tree = [] } = useAsync(() => categoryService.getTree(), []);
-  const inCategory = products.filter((p) => p.category === category);
+  const countOf = (name: string) => counts.find((c) => c.name === name)?.count ?? 0;
   // yalnızca ürünü olan alt kategoriler (seçili olan her zaman görünür)
   const subs = (tree.find((c) => c.name === category)?.children ?? [])
-    .map((s) => ({ ...s, count: inCategory.filter((p) => p.subCategory === s.name).length }))
+    .map((s) => ({ ...s, count: countOf(s.name) }))
     .filter((s) => s.count > 0 || s.name === value);
 
   if (subs.length === 0) return null;
@@ -68,7 +68,7 @@ export default function SubCategoryChips({ category, value, products, onChange }
         maskImage: 'linear-gradient(to right, black calc(100% - 32px), transparent)',
       }}
     >
-      {chip('all', 'Tümü', inCategory.length, !value, () => onChange(null))}
+      {chip('all', 'Tümü', counts.reduce((sum, c) => sum + c.count, 0), !value, () => onChange(null))}
       {subs.map((s) => chip(s.id, s.name, s.count, value === s.name, () => onChange(value === s.name ? null : s.name)))}
     </Box>
   );

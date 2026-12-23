@@ -1,6 +1,7 @@
 import { axiosClient, mockResponse, USE_MOCK } from '../axiosClient';
 import { dashboardStats, myOrders, storeOrders } from '../../data/mockData';
-import type { Order, OrderStatus } from '../../types';
+import type { Order, OrderStatus, Paged, SellerListQuery, SellerSummary } from '../../types';
+import { mockPage } from '../mockPaging';
 
 export interface CreateOrderPayload {
   addressId: string;
@@ -11,9 +12,9 @@ export interface CreateOrderPayload {
 
 export const orderService = {
   /** Giriş yapan müşterinin siparişleri */
-  async getMyOrders(): Promise<Order[]> {
-    if (!USE_MOCK) return (await axiosClient.get<Order[]>('/orders/me')).data;
-    return mockResponse(myOrders);
+  async getMyOrders(query: { status?: string; page?: number; pageSize?: number } = {}): Promise<Paged<Order>> {
+    if (!USE_MOCK) return (await axiosClient.get<Paged<Order>>('/orders/me', { params: query })).data;
+    return mockPage(myOrders, { ...query, tab: (o) => o.status, tabValue: query.status });
   },
 
   async getByNo(orderNo: string): Promise<Order | undefined> {
@@ -27,9 +28,27 @@ export const orderService = {
   },
 
   /** Satıcı paneli */
-  async getStoreOrders(): Promise<Order[]> {
-    if (!USE_MOCK) return (await axiosClient.get<Order[]>('/seller/orders')).data;
-    return mockResponse(storeOrders);
+  /** Satıcı siparişleri (sayfalı). status: satıcının paket durumu; counts: durum sayıları */
+  async getStoreOrders(query: SellerListQuery & { status?: OrderStatus | 'Tümü' } = {}): Promise<Paged<Order>> {
+    if (!USE_MOCK) return (await axiosClient.get<Paged<Order>>('/seller/orders', { params: query })).data;
+    const q = query.search?.toLocaleLowerCase('tr-TR');
+    return mockPage(storeOrders, {
+      ...query,
+      match: (o) => !q || o.orderNo.toLowerCase().includes(q) || o.customerName.toLocaleLowerCase('tr-TR').includes(q),
+      tab: (o) => o.status,
+      tabValue: query.status,
+    });
+  },
+
+  /** Menü rozetleri ve bildirim zili */
+  async getSellerSummary(): Promise<SellerSummary> {
+    if (!USE_MOCK) return (await axiosClient.get<SellerSummary>('/seller/summary')).data;
+    return mockResponse({
+      pendingOrders: storeOrders.filter((o) => o.status === 'Hazırlanıyor').length,
+      pendingReturns: 0,
+      unansweredReviews: 0,
+      unreadNotifications: 0,
+    });
   },
 
   async getStoreOrderByNo(orderNo: string): Promise<Order | undefined> {

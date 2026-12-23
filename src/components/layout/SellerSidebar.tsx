@@ -13,9 +13,6 @@ import BrandLogo from '../common/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
 import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { orderService } from '../../api/services/orderService';
-import { returnService } from '../../api/services/returnService';
-import { reviewService } from '../../api/services/reviewService';
-import { notificationService } from '../../api/services/notificationService';
 import { initials } from '../../utils/format';
 import { colors, motion, radius } from '../../theme/tokens';
 
@@ -34,26 +31,19 @@ const items: { to: string; label: string; icon: React.ReactNode; end?: boolean; 
   { to: '/seller/account', label: 'Satıcı Hesabım', icon: <ManageAccountsOutlined /> },
 ];
 
-/** Menü rozetleri: gerçek verilerden "bekleyen iş" sayıları. Biri başarısız olursa diğerleri yine gösterilir. */
+/** Menü rozetleri: gerçek verilerden "bekleyen iş" sayıları (GET /seller/summary) */
 function useSellerBadges(): Badges {
   const [badges, setBadges] = useState<Badges>({});
   const { pathname } = useLocation();
 
+  // tek istekte sayılar (listelerin tamamını çekmeden)
   const load = useCallback(async () => {
-    const [orders, returns, reviews, notifications] = await Promise.allSettled([
-      orderService.getStoreOrders(),
-      returnService.getStoreReturns(),
-      reviewService.getStoreReviews(),
-      notificationService.getSellerNotifications(),
-    ]);
-    const count = <T,>(r: PromiseSettledResult<T[]>, pred: (x: T) => boolean) =>
-      r.status === 'fulfilled' ? r.value.filter(pred).length : undefined;
-    setBadges({
-      orders: count(orders, (o) => o.status === 'Hazırlanıyor'),
-      returns: count(returns, (r) => r.status === 'Talep Alındı'),
-      reviews: count(reviews, (r) => !r.reply),
-      notifications: count(notifications, (n) => !n.read),
-    });
+    try {
+      const s = await orderService.getSellerSummary();
+      setBadges({ orders: s.pendingOrders, returns: s.pendingReturns, reviews: s.unansweredReviews, notifications: s.unreadNotifications });
+    } catch {
+      // rozetler gösterilmez; mesajı axios interceptor'ı gösterir
+    }
   }, []);
 
   // sayfa değişince (örn. sipariş güncelleyip geri dönünce) ve canlı bildirim gelince tazele

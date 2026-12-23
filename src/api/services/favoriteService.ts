@@ -1,10 +1,15 @@
 import { axiosClient } from '../axiosClient';
-import type { Product } from '../../types';
+import type { Paged, Product } from '../../types';
 
 /** API: alıcının favorileri (hesaba bağlı). Ürünler fiyat/stokla birlikte güncel gelir. */
 export const favoriteService = {
-  async get(): Promise<Product[]> {
-    return (await axiosClient.get<Product[]>('/favorites')).data;
+  /** Favoriler sayfası (sayfalı, en son eklenen önce) */
+  async getPage(page = 1, pageSize = 24): Promise<Paged<Product>> {
+    return (await axiosClient.get<Paged<Product>>('/favorites', { params: { page, pageSize } })).data;
+  },
+  /** Ürün kartlarındaki kalp ikonu: tüm favori ürün Id'leri */
+  async getIds(): Promise<string[]> {
+    return (await axiosClient.get<string[]>('/favorites/ids')).data;
   },
   async add(productId: string): Promise<void> {
     await axiosClient.post(`/favorites/${productId}`);
@@ -12,8 +17,8 @@ export const favoriteService = {
   async remove(productId: string): Promise<void> {
     await axiosClient.delete(`/favorites/${productId}`);
   },
-  /** Girişte cihazda tutulan favorileri hesaba aktarır, güncel listeyi döner */
-  async merge(productIds: string[]): Promise<Product[]> {
-    return (await axiosClient.post<Product[]>('/favorites/merge', { productIds })).data;
+  /** Girişte cihazda tutulan favorileri hesaba aktarır, güncel favori Id'lerini döner */
+  async merge(productIds: string[]): Promise<string[]> {
+    return (await axiosClient.post<string[]>('/favorites/merge', { productIds })).data;
   },
 };

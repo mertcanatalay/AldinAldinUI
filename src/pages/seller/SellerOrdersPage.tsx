@@ -1,5 +1,5 @@
 import { Box, Button, Divider, MenuItem, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
-import { useMemo, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import { Link } from 'react-router';
 import { orderService } from '../../api/services/orderService';
@@ -8,30 +8,44 @@ import { useAsync } from '../../hooks/useAsync';
 import SellerTopbar from '../../components/layout/SellerTopbar';
 import StatusChip from '../../components/common/StatusChip';
 import PageLoader from '../../components/common/PageLoader';
+import EmptyState from '../../components/common/EmptyState';
+import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
+import ListPagination from '../../components/common/ListPagination';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import type { OrderStatus } from '../../types';
 import { CARGO_COMPANIES, ORDER_STATUSES } from '../../utils/constants';
 import { formatPrice, formatDate } from '../../utils/format';
 import { colors } from '../../theme/tokens';
 
+const PAGE_SIZE = 20;
+
 export default function SellerOrdersPage() {
-  const { data: orders = [], setData, loading, reload } = useAsync(() => orderService.getStoreOrders());
-  useRealtimeEvent('notification', useCallback((n) => n.type === 'order' && reload(), [reload]));
   const [filter, setFilter] = useState<OrderStatus | 'Tümü'>('Tümü');
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const term = useDebouncedValue(search.trim());
+  // filtre, arama ve sayfalama sunucuda
+  const { data: result, setData, loading, reload } = useAsync(
+    () => orderService.getStoreOrders({ status: filter, search: term || undefined, page, pageSize: PAGE_SIZE }),
+    [filter, term, page],
+  );
+  const orders = result?.items ?? [];
+  useRealtimeEvent('notification', useCallback((n) => n.type === 'order' && reload(), [reload]));
   const [selectedNo, setSelectedNo] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ orderNo: string; status: OrderStatus } | null>(null);
   const [saving, setSaving] = useState(false);
   const [cargoCompany, setCargoCompany] = useState(CARGO_COMPANIES[0]!);
   const [trackingNo, setTrackingNo] = useState('');
 
-  const visible = useMemo(() => {
-    const q = search.toLocaleLowerCase('tr-TR');
-    return orders.filter(
-      (o) =>
-        (filter === 'Tümü' || o.status === filter) &&
-        (!q || o.orderNo.toLowerCase().includes(q) || o.customerName.toLocaleLowerCase('tr-TR').includes(q)),
-    );
-  }, [orders, filter, search]);
+  const visible = orders;
+  const changeFilter = (f: OrderStatus | 'Tümü') => {
+    setFilter(f);
+    setPage(1);
+  };
+  const changeSearch = (s: string) => {
+    setSearch(s);
+    setPage(1);
+  };
 
   const selected = orders.find((o) => o.orderNo === selectedNo) ?? orders[0];
 
@@ -46,7 +60,8 @@ export default function SellerOrdersPage() {
     try {
       const cargo = needsCargo ? { cargoCompany, trackingNo: trackingNo.trim() } : undefined;
       await orderService.updateStatus(selected.orderNo, newStatus, cargo);
-      setData(orders.map((o) => (o.orderNo === selected.orderNo ? { ...o, status: newStatus, ...cargo } : o)));
+      if (result) setData({ ...result, items: orders.map((o) => (o.orderNo === selected.orderNo ? { ...o, status: newStatus, ...cargo } : o)) });
+      reload();   // sekme sayıları güncellensin
       setTrackingNo('');
       toast.success(`#${selected.orderNo} durumu güncellendi`);
     } finally {
@@ -56,18 +71,20 @@ export default function SellerOrdersPage() {
 
   return (
     <>
-      <SellerTopbar title="Sipariş Yönetimi" searchPlaceholder="Sipariş no veya müşteri..." onSearch={setSearch} />
+      <SellerTopbar title="Sipariş Yönetimi" searchPlaceholder="Sipariş no veya müşteri..." onSearch={changeSearch} />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
           {(['Tümü', ...ORDER_STATUSES] as const).map((f) => (
-            <Button key={f} size="small" variant={filter === f ? 'contained' : 'outlined'} color={filter === f ? 'primary' : 'inherit'} onClick={() => setFilter(f)}>
-              {f === 'Tümü' ? `Tümü (${orders.length})` : f}
+            <Button key={f} size="small" variant={filter === f ? 'contained' : 'outlined'} color={filter === f ? 'primary' : 'inherit'} onClick={() => changeFilter(f)}>
+              {f} ({result?.counts?.[f] ?? 0})
             </Button>
           ))}
         </Box>
 
-        {loading ? (
+        {loading && !result ? (
           <PageLoader />
+        ) : orders.length === 0 ? (
+          <EmptyState icon={<ReceiptLongOutlined />} title="Sipariş bulunamadı" />
         ) : (
           <Box sx={{ display: 'grid', gap: 6, gridTemplateColumns: { xs: '1fr', lg: '1fr 360px' }, alignItems: 'start' }}>
             <Paper variant="outlined" component="section" sx={{ overflow: 'hidden' }}>
@@ -100,9 +117,19 @@ export default function SellerOrdersPage() {
                         </TableCell>
                       </TableRow>
                     ))}
+                    {visible.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={5} sx={{ py: 8, textAlign: 'center', color: 'text.secondary' }}>
+                          Sipariş bulunamadı
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
               </TableContainer>
+              <Box sx={{ p: 3, borderTop: `1px solid ${colors.outlineVariant}` }}>
+                <ListPagination page={page} pageSize={PAGE_SIZE} total={result?.total ?? 0} onChange={setPage} unit="sipariş" />
+              </Box>
             </Paper>
 
             {selected && (
