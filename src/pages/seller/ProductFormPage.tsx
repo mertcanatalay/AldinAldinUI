@@ -116,7 +116,8 @@ function ProductForm({ id, initial, loading, tree, catalogLocked, offerCount }: 
   const [form, setForm] = useState<FormState>(initial);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [catalogOpen, setCatalogOpen] = useState(false);
+  // yeni ürün: önce katalogda aranır, ürün varsa teklif verilir; yoksa "Yeni ürün oluştur" ile forma geçilir
+  const [catalogOpen, setCatalogOpen] = useState(!isEdit);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value }));
 
