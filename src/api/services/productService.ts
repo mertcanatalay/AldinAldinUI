@@ -1,6 +1,7 @@
 import { axiosClient, mockResponse, USE_MOCK } from '../axiosClient';
 import { products, reviews } from '../../data/mockData';
 import type { Category, Product, Review } from '../../types';
+import { slotSrc, type ImageSlot } from '../../utils/productImages';
 
 export interface ProductQuery {
   category?: Category;
@@ -36,15 +37,26 @@ export const productService = {
     return mockResponse(reviews[id] ?? []);
   },
 
-  async create(product: Omit<Product, 'id'>): Promise<Product> {
-    if (!USE_MOCK) return (await axiosClient.post<Product>('/products', product)).data;
-    return mockResponse({ ...product, id: crypto.randomUUID() });
-  },
-
-  async update(id: string, product: Partial<Product>): Promise<Product> {
-    if (!USE_MOCK) return (await axiosClient.put<Product>(`/products/${id}`, product)).data;
-    const existing = products.find((p) => p.id === id)!;
-    return mockResponse({ ...existing, ...product });
+  /**
+   * Ürünü görselleriyle birlikte tek istekte kaydeder (multipart: data + files).
+   * Yeni dosyalar API'de ürün bilgileri doğrulandıktan sonra yüklenir; ilk görsel kapak.
+   */
+  async save(id: string | undefined, product: Omit<Product, 'id' | 'image' | 'images'>, images: ImageSlot[]): Promise<Product> {
+    if (USE_MOCK) {
+      const urls = images.map(slotSrc);
+      return mockResponse({ ...product, id: id ?? crypto.randomUUID(), image: urls[0] ?? '', images: urls });
+    }
+    const files = images.filter((s) => s.kind === 'new').map((s) => s.file);
+    let next = 0;
+    const refs = images.map((s) => (s.kind === 'existing' ? s.url : `new:${next++}`));
+    const form = new FormData();
+    form.append('data', JSON.stringify({ ...product, images: refs }));
+    files.forEach((f) => form.append('files', f));
+    const config = { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 120000 };
+    const { data } = id
+      ? await axiosClient.put<Product>(`/products/${id}`, form, config)
+      : await axiosClient.post<Product>('/products', form, config);
+    return data;
   },
 
   async remove(id: string): Promise<void> {

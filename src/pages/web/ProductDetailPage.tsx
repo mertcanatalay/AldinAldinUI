@@ -39,7 +39,7 @@ export default function ProductDetailPage() {
 
   const selectedColor = color ?? product.colors?.[0]?.name;
   const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
-  const gallery = [product.image, product.image, product.image, product.image];
+  const gallery = product.images?.length ? product.images : [product.image];
   const fav = isFavorite(product.id);
 
   return (
@@ -58,7 +58,8 @@ export default function ProductDetailPage() {
           <Paper variant="outlined" sx={{ overflow: 'hidden', bgcolor: colors.surfaceContainerLow }}>
             <Box component="img" src={gallery[activeImage]} alt={product.name} sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover' }} />
           </Paper>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 3 }}>
+          {/* tek görselde küçük resim şeridi gösterilmez */}
+          <Box sx={{ display: gallery.length > 1 ? 'grid' : 'none', gridTemplateColumns: 'repeat(4, 1fr)', gap: 3 }}>
             {gallery.map((src, i) => (
               <Box
                 key={i}

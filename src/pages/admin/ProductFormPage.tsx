@@ -1,19 +1,18 @@
-import { Alert, Box, Button, Checkbox, CircularProgress, FormControlLabel, MenuItem, TextField, Typography } from '@mui/material';
+import { toast } from 'react-toastify';
+import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField, Typography } from '@mui/material';
 import ArrowBack from '@mui/icons-material/ArrowBack';
-import CloudUploadOutlined from '@mui/icons-material/CloudUploadOutlined';
-import AddPhotoAlternateOutlined from '@mui/icons-material/AddPhotoAlternateOutlined';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { productService } from '../../api/services/productService';
 import { useAsync } from '../../hooks/useAsync';
-import { useImageUpload } from '../../hooks/useImageUpload';
-import { IMAGE_ACCEPT } from '../../api/services/fileService';
 import AdminTopbar from '../../components/layout/AdminTopbar';
 import SectionCard from '../../components/common/SectionCard';
 import PageLoader from '../../components/common/PageLoader';
 import type { CategoryNode, Product, ProductStatus } from '../../types';
 import { categoryService } from '../../api/services/categoryService';
 import CategoryPicker from '../../components/form/CategoryPicker';
+import ProductImagesField from '../../components/form/ProductImagesField';
+import { slotsFromProduct, type ImageSlot } from '../../utils/productImages';
 import { resolveCategory } from '../../utils/category';
 import { colors, radius } from '../../theme/tokens';
 
@@ -36,7 +35,7 @@ type FormState = {
   category: string;
   subCategory: string;
   colors: string[];
-  image: string;
+  images: ImageSlot[];
   status: ProductStatus;
   freeShipping: boolean;
   featured: boolean;
@@ -55,7 +54,7 @@ const empty: FormState = {
   category: '',
   subCategory: '',
   colors: [],
-  image: '',
+  images: [],
   status: 'Yayında',
   freeShipping: true,
   featured: false,
@@ -73,7 +72,7 @@ const fromProduct = (p: Product): FormState => ({
   category: p.category,
   subCategory: p.subCategory ?? '',
   colors: p.colors?.map((c) => c.name) ?? [],
-  image: p.image,
+  images: slotsFromProduct(p.images, p.image),
   status: p.status,
   freeShipping: p.freeShipping,
 });
@@ -103,7 +102,7 @@ function ProductForm({ id, initial, loading, tree }: { id?: string; initial: For
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const payload: Omit<Product, 'id'> = {
+    const payload = {
       name: form.name,
       sku: form.sku,
       brand: form.brand,
@@ -114,7 +113,6 @@ function ProductForm({ id, initial, loading, tree }: { id?: string; initial: For
       category: form.category,
       subCategory: form.subCategory,
       colors: COLOR_OPTIONS.filter((c) => form.colors.includes(c.name)),
-      image: form.image || '/images/products/kulaklik.png',
       status: form.status,
       freeShipping: form.freeShipping,
       shipsToday: false,
@@ -122,17 +120,22 @@ function ProductForm({ id, initial, loading, tree }: { id?: string; initial: For
       reviewCount: 0,
     };
     try {
-      if (id) await productService.update(id, payload);
-      else await productService.create(payload);
+      const saved = await productService.save(id, payload, form.images);
+      form.images.forEach((s) => s.kind === 'new' && URL.revokeObjectURL(s.preview));
+      if (!id) {
+        toast.success(`${saved.name} ürünü eklendi`);
+        navigate('/admin/products');
+        return;
+      }
+      // kaydedilen görseller artık üründe: önizlemeler yerine kalıcı adresleri tut
+      setForm((f) => ({ ...f, images: slotsFromProduct(saved.images, saved.image) }));
+      toast.success('Değişiklikler kaydedildi');
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     } finally {
       setSaving(false);
     }
   };
-
-  // Seçilen fotoğraf hemen SFTP'ye yüklenir; formda yüklenen dosyanın url'i tutulur
-  const { upload: onImage, uploading } = useImageUpload('products', (url) => set('image', url));
 
   return (
     <>
@@ -215,51 +218,7 @@ function ProductForm({ id, initial, loading, tree }: { id?: string; initial: For
 
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 6, position: { lg: 'sticky' }, top: { lg: 104 } }}>
               <SectionCard title="Ürün Görselleri">
-                <Box
-                  component="label"
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 1,
-                    p: 6,
-                    cursor: 'pointer',
-                    textAlign: 'center',
-                    borderRadius: `${radius.md}px`,
-                    border: `2px dashed ${colors.outlineVariant}`,
-                    bgcolor: colors.surfaceContainerLow,
-                    '&:hover': { borderColor: colors.primary },
-                  }}
-                >
-                  {uploading ? <CircularProgress size={32} /> : <CloudUploadOutlined sx={{ fontSize: 32, color: colors.primary }} />}
-                  <Typography variant="subtitle1">{uploading ? 'Yükleniyor...' : 'Görsel yüklemek için tıklayın'}</Typography>
-                  <Typography variant="caption" color="text.secondary">PNG, JPG veya WEBP, en fazla 5 MB</Typography>
-                  <input
-                    hidden
-                    type="file"
-                    accept={IMAGE_ACCEPT}
-                    disabled={uploading}
-                    onChange={(e) => {
-                      void onImage(e.target.files?.[0]);
-                      e.target.value = '';   // aynı dosya tekrar seçilebilsin
-                    }}
-                  />
-                </Box>
-                <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 3, mt: 4 }}>
-                  {form.image ? (
-                    <Box sx={{ position: 'relative', borderRadius: `${radius.md}px`, overflow: 'hidden', border: `2px solid ${colors.primary}` }}>
-                      <Box component="img" src={form.image} alt="Kapak görseli" sx={{ width: '100%', aspectRatio: '1 / 1', objectFit: 'cover' }} />
-                      <Typography variant="overline" sx={{ position: 'absolute', left: 6, bottom: 6, px: 1.5, borderRadius: 1, bgcolor: colors.primary, color: colors.onPrimary }}>
-                        Kapak
-                      </Typography>
-                    </Box>
-                  ) : null}
-                  {[0, 1].map((i) => (
-                    <Box key={i} sx={{ aspectRatio: '1 / 1', borderRadius: `${radius.md}px`, border: `1px dashed ${colors.outlineVariant}`, display: 'grid', placeItems: 'center', color: colors.outline }}>
-                      <AddPhotoAlternateOutlined />
-                    </Box>
-                  ))}
-                </Box>
+                <ProductImagesField value={form.images} onChange={(images) => set('images', images)} disabled={saving} />
               </SectionCard>
 
               <SectionCard title="Yayın Durumu">
@@ -271,7 +230,7 @@ function ProductForm({ id, initial, loading, tree }: { id?: string; initial: For
                 <FormControlLabel sx={{ display: 'flex', mt: 3 }} control={<Checkbox checked={form.freeShipping} onChange={(e) => set('freeShipping', e.target.checked)} />} label="Ücretsiz Kargo" />
                 <FormControlLabel sx={{ display: 'flex' }} control={<Checkbox checked={form.featured} onChange={(e) => set('featured', e.target.checked)} />} label="Öne Çıkanlarda Göster" />
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 5 }}>
-                  <Button type="submit" variant="contained" size="large" loading={saving} disabled={uploading}>
+                  <Button type="submit" variant="contained" size="large" loading={saving}>
                     {isEdit ? 'Ürünü Güncelle' : 'Ürünü Yükle'}
                   </Button>
                   <Button component={Link} to="/admin/products" color="inherit">
