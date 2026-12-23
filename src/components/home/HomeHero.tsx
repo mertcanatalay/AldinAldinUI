@@ -2,10 +2,16 @@ import { Box, Button, IconButton, Typography } from '@mui/material';
 import ArrowForward from '@mui/icons-material/ArrowForward';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
+import LocalOffer from '@mui/icons-material/LocalOffer';
+import Bolt from '@mui/icons-material/Bolt';
+import LocalShipping from '@mui/icons-material/LocalShipping';
+import Spa from '@mui/icons-material/Spa';
+import FitnessCenter from '@mui/icons-material/FitnessCenter';
+import ChildFriendly from '@mui/icons-material/ChildFriendly';
+import type { SvgIconComponent } from '@mui/icons-material';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { colors, radius } from '../../theme/tokens';
-import type { Product } from '../../types';
 
 interface Campaign {
   id: string;
@@ -15,8 +21,10 @@ interface Campaign {
   cta: string;
   to: string;
   background: string;
-  /** banner'da gösterilecek ürün görselleri bu kategoriden seçilir (yoksa herhangi bir ürün) */
-  category?: string;
+  /** sağdaki görsel alan: büyük ifade + ikon */
+  highlight: string;
+  highlightCaption: string;
+  icon: SvgIconComponent;
 }
 
 // Şimdilik sabit kampanyalar; ileride admin panelinden yönetilebilir
@@ -29,6 +37,9 @@ const CAMPAIGNS: Campaign[] = [
     cta: 'Fırsatları Gör',
     to: '/products',
     background: `linear-gradient(120deg, ${colors.primary} 0%, #4A2C7A 100%)`,
+    highlight: '%40',
+    highlightCaption: "'a varan indirim",
+    icon: LocalOffer,
   },
   {
     id: 'elektronik',
@@ -38,7 +49,9 @@ const CAMPAIGNS: Campaign[] = [
     cta: 'Elektroniğe Göz At',
     to: '/products?category=Elektronik',
     background: 'linear-gradient(120deg, #0F3D5E 0%, #1E6F8C 100%)',
-    category: 'Elektronik',
+    highlight: 'Bugün',
+    highlightCaption: 'sipariş ver, bugün kargoda',
+    icon: Bolt,
   },
   {
     id: 'ev-yasam',
@@ -48,14 +61,52 @@ const CAMPAIGNS: Campaign[] = [
     cta: 'Keşfet',
     to: '/products?category=' + encodeURIComponent('Ev & Yaşam'),
     background: 'linear-gradient(120deg, #7A3B12 0%, #C2621E 100%)',
-    category: 'Ev & Yaşam',
+    highlight: '₺0',
+    highlightCaption: 'kargo, ₺500 ve üzeri',
+    icon: LocalShipping,
+  },
+  {
+    id: 'kozmetik',
+    eyebrow: 'Bakım Zamanı',
+    title: 'Kozmetikte 2 al 1 öde',
+    text: 'Cilt bakımından parfüme seçili ürünlerde ikinci ürün bizden.',
+    cta: 'Kozmetiği Keşfet',
+    to: '/products?category=' + encodeURIComponent('Kozmetik & Kişisel Bakım'),
+    background: 'linear-gradient(120deg, #7A1F4B 0%, #B8437A 100%)',
+    highlight: '2=1',
+    highlightCaption: 'seçili bakım ürünlerinde',
+    icon: Spa,
+  },
+  {
+    id: 'spor',
+    eyebrow: 'Harekete Geç',
+    title: 'Spor & Outdoor\'da yeni sezon',
+    text: 'Koşu, kamp ve fitness ekipmanlarında yeni gelen ürünler.',
+    cta: 'Spora Göz At',
+    to: '/products?category=' + encodeURIComponent('Spor & Outdoor'),
+    background: 'linear-gradient(120deg, #14532D 0%, #2E8B57 100%)',
+    highlight: 'Yeni',
+    highlightCaption: 'sezon ürünleri raflarda',
+    icon: FitnessCenter,
+  },
+  {
+    id: 'anne-bebek',
+    eyebrow: 'Minikler İçin',
+    title: 'Anne & Bebek ürünlerinde %25 indirim',
+    text: 'Bez, mama ve bebek bakım ürünlerinde sepette ek indirim.',
+    cta: 'Ürünleri Gör',
+    to: '/products?category=' + encodeURIComponent('Anne & Bebek'),
+    background: 'linear-gradient(120deg, #1E3A8A 0%, #5B7FD6 100%)',
+    highlight: '%25',
+    highlightCaption: 'sepette ek indirim',
+    icon: ChildFriendly,
   },
 ];
 
 const INTERVAL = 6000;
 
 /** Ana sayfa kampanya slaytı: otomatik döner, üzerine gelince durur */
-export default function HomeHero({ products }: { products: Product[] }) {
+export default function HomeHero() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = CAMPAIGNS.length;
@@ -66,11 +117,6 @@ export default function HomeHero({ products }: { products: Product[] }) {
     const t = window.setTimeout(() => setIndex((i) => (i + 1) % count), INTERVAL);
     return () => window.clearTimeout(t);
   }, [index, paused, count]);
-
-  const imagesFor = (c: Campaign) => {
-    const pool = c.category ? products.filter((p) => p.category === c.category) : [];
-    return (pool.length ? pool : products).slice(0, 2);
-  };
 
   return (
     <Box
@@ -118,17 +164,7 @@ export default function HomeHero({ products }: { products: Product[] }) {
                 {c.cta}
               </Button>
             </Box>
-            <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 2, justifyContent: 'flex-end' }}>
-              {imagesFor(c).map((p, k) => (
-                <Box
-                  key={p.id}
-                  component="img"
-                  src={p.image}
-                  alt=""
-                  sx={{ width: 170, aspectRatio: '4 / 5', objectFit: 'cover', borderRadius: `${radius.lg}px`, boxShadow: 6, mt: k === 1 ? 6 : 0 }}
-                />
-              ))}
-            </Box>
+            <CampaignVisual campaign={c} />
           </Box>
         ))}
       </Box>
@@ -162,6 +198,59 @@ export default function HomeHero({ products }: { products: Product[] }) {
           </Box>
         </>
       )}
+    </Box>
+  );
+}
+
+/** Ürün görseli yerine: yarı saydam halkalar üzerinde büyük ifade ve kampanya ikonu */
+function CampaignVisual({ campaign: c }: { campaign: Campaign }) {
+  const Icon = c.icon;
+  const ring = (size: number, sx: object) => (
+    <Box aria-hidden sx={{ position: 'absolute', width: size, height: size, borderRadius: '50%', border: '1px solid rgba(255,255,255,.18)', ...sx }} />
+  );
+  return (
+    <Box aria-hidden sx={{ display: { xs: 'none', md: 'flex' }, position: 'relative', height: 240, alignItems: 'center', justifyContent: 'center' }}>
+      {ring(320, { bgcolor: 'rgba(255,255,255,.04)' })}
+      {ring(220, { bgcolor: 'rgba(255,255,255,.06)' })}
+      {ring(90, { top: 8, right: 24, bgcolor: 'rgba(255,255,255,.08)' })}
+      <Box
+        sx={{
+          position: 'relative',
+          width: 200,
+          height: 200,
+          borderRadius: '50%',
+          bgcolor: 'rgba(255,255,255,.12)',
+          backdropFilter: 'blur(6px)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          px: 3,
+        }}
+      >
+        <Typography sx={{ fontSize: c.highlight.length > 3 ? 44 : 64, fontWeight: 800, lineHeight: 1, letterSpacing: -1 }}>{c.highlight}</Typography>
+        <Typography variant="body2" sx={{ mt: 1, opacity: 0.85 }}>{c.highlightCaption}</Typography>
+      </Box>
+      <Box
+        sx={{
+          position: 'absolute',
+          bottom: 16,
+          left: '18%',
+          width: 64,
+          height: 64,
+          borderRadius: '50%',
+          bgcolor: colors.secondaryContainer,
+          color: colors.onSecondaryContainer,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          boxShadow: 6,
+          transform: 'rotate(-12deg)',
+        }}
+      >
+        <Icon sx={{ fontSize: 32 }} />
+      </Box>
     </Box>
   );
 }

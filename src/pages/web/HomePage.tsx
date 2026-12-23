@@ -18,7 +18,7 @@ export default function HomePage() {
 
   return (
     <Container maxWidth="lg" sx={{ py: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <HomeHero products={products} />
+      <HomeHero />
 
       {/* Öne çıkan ürünler */}
       <Box component="section" id="catalog" sx={{ scrollMarginTop: 100 }}>

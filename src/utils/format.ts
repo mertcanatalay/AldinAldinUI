@@ -26,3 +26,6 @@ export const formatDate = (value?: string | null, withTime = false) => {
   if (Number.isNaN(d.getTime())) return value;
   return withTime ? `${dateFormatter.format(d)} · ${timeFormatter.format(d)}` : dateFormatter.format(d);
 };
+
+/** 24 -> "2 Yıl", 6 -> "6 Ay", 18 -> "18 Ay" */
+export const warrantyLabel = (months: number) => (months % 12 === 0 ? `${months / 12} Yıl` : `${months} Ay`);

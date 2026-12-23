@@ -45,6 +45,8 @@ export interface Product {
   listingId?: string;
   /** Barkod / GTIN: katalogda aynı ürünü bulmak için */
   barcode?: string | null;
+  /** Garanti süresi (ay); yoksa ürün sayfasında garanti rozeti gösterilmez */
+  warrantyMonths?: number | null;
   /** Yayındaki teklif sayısı */
   offerCount?: number;
   /** Ürünü satan tüm satıcıların teklifleri (öne çıkma sırasıyla) */

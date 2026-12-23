@@ -66,9 +66,11 @@ export default function CartPage() {
                     Satıcı: <strong>{product.sellerName}</strong>
                   </Typography>
                 )}
-                <Typography variant="subtitle2" sx={{ color: 'success.main' }}>
-                  {product.freeShipping ? 'Ücretsiz Kargo' : '24 Saatte Kargoda'}
-                </Typography>
+                {(product.freeShipping || product.shipsToday) && (
+                  <Typography variant="subtitle2" sx={{ color: 'success.main' }}>
+                    {[product.freeShipping && 'Ücretsiz Kargo', product.shipsToday && '24 Saatte Kargoda'].filter(Boolean).join(' · ')}
+                  </Typography>
+                )}
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2, gap: 3, flexWrap: 'wrap' }}>
                   <QuantityStepper size="small" value={quantity} max={product.stock} onChange={(q) => updateQuantity(listingIdOf(product), q, color)} />
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>

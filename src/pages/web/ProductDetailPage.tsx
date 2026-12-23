@@ -17,7 +17,7 @@ import PageTitle from '../../components/common/PageTitle';
 import QuantityStepper from '../../components/common/QuantityStepper';
 import EmptyState from '../../components/common/EmptyState';
 import SectionCard from '../../components/common/SectionCard';
-import { formatDate, formatPrice } from '../../utils/format';
+import { formatDate, formatPrice, warrantyLabel } from '../../utils/format';
 import { withOffer } from '../../utils/offers';
 import { colors, radius } from '../../theme/tokens';
 
@@ -42,6 +42,12 @@ export default function ProductDetailPage() {
   const selectedOffer = offers.find((o) => o.listingId === (listingId ?? product.listingId));
   // fiyat / stok / satıcı seçili tekliften
   const view = selectedOffer ? withOffer(product, selectedOffer) : product;
+  // rozetler seçili satıcı teklifinden (kargo) ve üründen (garanti) gelir; doğru olmayan gösterilmez
+  const badges = [
+              { icon: <LocalShippingOutlined />, label: 'Ücretsiz Kargo', show: view.freeShipping },
+              { icon: <BoltOutlined />, label: '24 Saatte Kargoda', show: view.shipsToday },
+              { icon: <VerifiedUserOutlined />, label: `${warrantyLabel(product.warrantyMonths ?? 0)} Garanti`, show: !!product.warrantyMonths },
+            ].filter((x) => x.show);
   const discount = view.oldPrice ? Math.round((1 - view.price / view.oldPrice) * 100) : 0;
   const gallery = product.images?.length ? product.images : [product.image];
   const fav = isFavorite(product.id);
@@ -179,14 +185,9 @@ export default function ProductDetailPage() {
             </IconButton>
           </Box>
 
-          <Paper variant="outlined" sx={{ p: 4, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 3, bgcolor: colors.surfaceContainerLow }}>
-            {[
-              { icon: <LocalShippingOutlined />, label: 'Ücretsiz Kargo', show: view.freeShipping },
-              { icon: <BoltOutlined />, label: '24 Saatte Kargoda', show: true },
-              { icon: <VerifiedUserOutlined />, label: '2 Yıl Garanti', show: true },
-            ]
-              .filter((x) => x.show)
-              .map((x) => (
+          {badges.length > 0 && (
+            <Paper variant="outlined" sx={{ p: 4, display: 'grid', gridTemplateColumns: `repeat(${badges.length}, 1fr)`, gap: 3, bgcolor: colors.surfaceContainerLow }}>
+              {badges.map((x) => (
                 <Box key={x.label} sx={{ display: 'flex', alignItems: 'center', gap: 2, color: colors.primary }}>
                   {x.icon}
                   <Typography variant="subtitle2" color="text.primary">
@@ -194,7 +195,8 @@ export default function ProductDetailPage() {
                   </Typography>
                 </Box>
               ))}
-          </Paper>
+            </Paper>
+          )}
 
           {offers.length > 1 && (
             <Paper variant="outlined" sx={{ p: 4, display: 'flex', flexDirection: 'column', gap: 3 }}>

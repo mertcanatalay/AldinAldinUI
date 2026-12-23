@@ -16,11 +16,16 @@ import { slotsFromProduct, type ImageSlot } from '../../utils/productImages';
 import { resolveCategory } from '../../utils/category';
 import CatalogSearchDialog from '../../components/seller/CatalogSearchDialog';
 import { colors, radius } from '../../theme/tokens';
+import { warrantyLabel } from '../../utils/format';
+
+const WARRANTY_OPTIONS = [0, 6, 12, 24, 36, 60];
 
 type FormState = {
   name: string;
   sku: string;
   barcode: string;
+  /** '' = garanti yok */
+  warrantyMonths: string;
   brand: string;
   description: string;
   price: string;
@@ -41,6 +46,7 @@ const empty: FormState = {
   name: '',
   sku: '',
   barcode: '',
+  warrantyMonths: '',
   brand: '',
   description: '',
   price: '',
@@ -62,6 +68,7 @@ const fromProduct = (p: Product): FormState => ({
   name: p.name,
   sku: p.sku,
   barcode: p.barcode ?? '',
+  warrantyMonths: p.warrantyMonths ? String(p.warrantyMonths) : '',
   brand: p.brand,
   description: p.description,
   price: String(p.price),
@@ -120,6 +127,7 @@ function ProductForm({ id, initial, loading, tree, catalogLocked, offerCount }: 
       name: form.name,
       sku: form.sku,
       barcode: form.barcode.trim() || null,
+      warrantyMonths: form.warrantyMonths ? Number(form.warrantyMonths) : null,
       brand: form.brand,
       description: form.description,
       price: Number(form.price),
@@ -215,6 +223,18 @@ function ProductForm({ id, initial, loading, tree, catalogLocked, offerCount }: 
                     slotProps={{ htmlInput: { maxLength: 50 } }}
                   />
                   <TextField label="Marka" required disabled={catalogLocked} value={form.brand} onChange={(e) => set('brand', e.target.value)} />
+                  <TextField
+                    label="Garanti Süresi"
+                    select
+                    disabled={catalogLocked}
+                    value={form.warrantyMonths}
+                    onChange={(e) => set('warrantyMonths', e.target.value)}
+                    helperText="Ürün sayfasında garanti rozeti olarak gösterilir"
+                  >
+                    {WARRANTY_OPTIONS.map((m) => (
+                      <MenuItem key={m} value={m ? String(m) : ''}>{m ? warrantyLabel(m) : 'Garanti yok'}</MenuItem>
+                    ))}
+                  </TextField>
                   <TextField label="Ürün Açıklaması" required disabled={catalogLocked} multiline minRows={4} value={form.description} onChange={(e) => set('description', e.target.value)} sx={{ gridColumn: { sm: 'span 2' } }} />
                 </Box>
               </SectionCard>
