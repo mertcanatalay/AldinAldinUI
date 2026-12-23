@@ -38,6 +38,46 @@ export interface Product {
   sellerName?: string;
   colors?: ProductColor[];
   specs?: { label: string; value: string }[];
+  /**
+   * Fiyat / stok / satıcı / SKU / durum alanlarının ait olduğu satıcı teklifi.
+   * Aynı ürünü birden çok mağaza satabilir; sepete eklenen şey ürün değil bu tekliftir.
+   */
+  listingId?: string;
+  /** Barkod / GTIN: katalogda aynı ürünü bulmak için */
+  barcode?: string | null;
+  /** Yayındaki teklif sayısı */
+  offerCount?: number;
+  /** Ürünü satan tüm satıcıların teklifleri (öne çıkma sırasıyla) */
+  offers?: Offer[];
+  /** Satıcı paneli: ürünün katalog bilgilerini (ad, görsel, açıklama...) bu mağaza düzenleyebilir mi */
+  canEditCatalog?: boolean | null;
+}
+
+/** Bir satıcının ürün için teklifi */
+export interface Offer {
+  listingId: string;
+  sellerId: string;
+  sellerName: string;
+  sellerRating: number;
+  price: number;
+  oldPrice?: number | null;
+  stock: number;
+  freeShipping: boolean;
+  shipsToday: boolean;
+}
+
+/** Satıcı "Ürün Ekle": katalog arama sonucu */
+export interface CatalogMatch {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  subCategory?: string | null;
+  image: string;
+  barcode?: string | null;
+  offerCount: number;
+  lowestPrice?: number | null;
+  alreadySelling: boolean;
 }
 
 export type OrderStatus = 'Hazırlanıyor' | 'Kargoda' | 'Teslim Edildi' | 'İptal';
@@ -48,6 +88,25 @@ export interface OrderItem {
   image: string;
   quantity: number;
   unitPrice: number;
+  listingId?: string;
+  sellerId?: string;
+  sellerName?: string | null;
+  /** Kalemin içinde bulunduğu paketin durumu (iade / değerlendirme buna göre açılır) */
+  status?: OrderStatus;
+}
+
+/** Siparişin bir satıcıya düşen paketi: kendi durumu, kargosu ve takip numarasıyla */
+export interface Shipment {
+  id: string;
+  sellerId: string;
+  sellerName: string;
+  status: OrderStatus;
+  cargoCompany?: string | null;
+  trackingNo?: string | null;
+  shippedAt?: string | null;
+  deliveredAt?: string | null;
+  items: OrderItem[];
+  trackingEvents: TrackingEvent[];
 }
 
 export interface TrackingEvent {
@@ -61,15 +120,20 @@ export interface Order {
   date: string;
   customerName: string;
   customerEmail: string;
+  /** Sipariş anındaki teslimat telefonu */
+  customerPhone?: string;
   address: string;
   items: OrderItem[];
   total: number;
   status: OrderStatus;
   estimatedDelivery?: string;
   deliveredAt?: string;
+  /** Tek paketli siparişte o paketin kargo bilgisi; çok satıcılı siparişte boş (bkz. shipments) */
   cargoCompany?: string;
   trackingNo?: string;
   trackingEvents?: TrackingEvent[];
+  /** Satıcı başına paketler. Satıcı panelinde yalnızca satıcının kendi paketi gelir. */
+  shipments?: Shipment[];
 }
 
 export type AddressType = 'Ev' | 'İş' | 'Diğer';

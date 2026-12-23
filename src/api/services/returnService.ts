@@ -5,6 +5,8 @@ import type { ReturnReason, ReturnRequest, ReturnStatus } from '../../types';
 export interface CreateReturnPayload {
   orderNo: string;
   productId: string;
+  /** Aynı ürün siparişte birden çok satıcıdan alındıysa hangi kalem */
+  listingId?: string;
   reason: ReturnReason;
   note?: string;
 }

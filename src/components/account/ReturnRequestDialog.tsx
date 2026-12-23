@@ -20,7 +20,7 @@ export default function ReturnRequestDialog({ orderNo, item, onClose }: Props) {
     if (!item) return;
     setSaving(true);
     try {
-      await returnService.create({ orderNo, productId: item.productId, reason, note: note || undefined });
+      await returnService.create({ orderNo, productId: item.productId, listingId: item.listingId, reason, note: note || undefined });
       toast.success('İade talebiniz alındı. Satıcı onayından sonra iade kodunuz e-postanıza gönderilecek.');
       onClose();
     } finally {

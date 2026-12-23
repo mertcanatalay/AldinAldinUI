@@ -5,6 +5,7 @@ import { useAuth } from './AuthContext';
 import { useRealtimeEvent } from './RealtimeContext';
 import { USE_MOCK } from '../api/axiosClient';
 import { cartService, type ServerCart } from '../api/services/cartService';
+import { listingIdOf } from '../utils/offers';
 
 const CART_KEY = 'aldinaldin_cart';
 const FAV_KEY = 'aldinaldin_favorites';
@@ -21,9 +22,11 @@ interface ShopContextValue {
   shippingFee: number;
   /** Sepet sunucuda (giriş yapmış alıcı) mı tutuluyor */
   serverCart: boolean;
+  /** product: sepete eklenecek satıcı teklifiyle birlikte (product.listingId) */
   addToCart: (product: Product, quantity?: number, color?: string) => void;
-  updateQuantity: (productId: string, quantity: number, color?: string) => void;
-  removeFromCart: (productId: string, color?: string) => void;
+  /** listingId: sepet satırının satıcı teklifi (bkz. listingIdOf) */
+  updateQuantity: (listingId: string, quantity: number, color?: string) => void;
+  removeFromCart: (listingId: string, color?: string) => void;
   /** Sipariş sonrası: sunucu sepetini API zaten boşaltır, burada yalnızca yeniden yüklenir */
   clearCart: () => void;
   favorites: Product[];
@@ -48,7 +51,8 @@ function usePersistentState<T>(key: string, initial: T) {
   return [state, setState] as const;
 }
 
-const sameLine = (i: CartItem, productId: string, color?: string) => i.product.id === productId && (i.color ?? '') === (color ?? '');
+// aynı ürün farklı satıcılardan ayrı satırlardır: satır = teklif + renk
+const sameLine = (i: CartItem, listingId: string, color?: string) => listingIdOf(i.product) === listingId && (i.color ?? '') === (color ?? '');
 
 const totalsOf = (cart: CartItem[]) => {
   const subTotal = cart.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
@@ -71,7 +75,7 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     let active = true;
     const pending = JSON.parse(localStorage.getItem(CART_KEY) ?? '[]') as CartItem[];
     const request = pending.length
-      ? cartService.merge(pending.map((i) => ({ productId: i.product.id, quantity: i.quantity, color: i.color })))
+      ? cartService.merge(pending.map((i) => ({ listingId: listingIdOf(i.product), quantity: i.quantity, color: i.color })))
       : cartService.get();
     request
       .then((cart) => {
@@ -111,9 +115,10 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const addToCart = useCallback(
     (product: Product, quantity = 1, color?: string) => {
       const c = color ?? product.colors?.[0]?.name;
-      if (isServer) return void runServer(() => cartService.add({ productId: product.id, quantity, color: c }), 'Ürün sepete eklendi');
+      const listingId = listingIdOf(product);
+      if (isServer) return void runServer(() => cartService.add({ listingId, quantity, color: c }), 'Ürün sepete eklendi');
       setLocalCart((prev) => {
-        const existing = prev.find((i) => sameLine(i, product.id, c));
+        const existing = prev.find((i) => sameLine(i, listingId, c));
         if (existing) return prev.map((i) => (i === existing ? { ...i, quantity: Math.min(i.quantity + quantity, product.stock || 99) } : i));
         return [...prev, { product, quantity, color: c }];
       });
@@ -123,18 +128,18 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   );
 
   const updateQuantity = useCallback(
-    (productId: string, quantity: number, color?: string) => {
+    (listingId: string, quantity: number, color?: string) => {
       const q = Math.max(1, quantity);
-      if (isServer) return void runServer(() => cartService.update({ productId, quantity: q, color }));
-      setLocalCart((prev) => prev.map((i) => (sameLine(i, productId, color) ? { ...i, quantity: q } : i)));
+      if (isServer) return void runServer(() => cartService.update({ listingId, quantity: q, color }));
+      setLocalCart((prev) => prev.map((i) => (sameLine(i, listingId, color) ? { ...i, quantity: q } : i)));
     },
     [isServer, runServer, setLocalCart],
   );
 
   const removeFromCart = useCallback(
-    (productId: string, color?: string) => {
-      if (isServer) return void runServer(() => cartService.remove(productId, color));
-      setLocalCart((prev) => prev.filter((i) => !sameLine(i, productId, color)));
+    (listingId: string, color?: string) => {
+      if (isServer) return void runServer(() => cartService.remove(listingId, color));
+      setLocalCart((prev) => prev.filter((i) => !sameLine(i, listingId, color)));
     },
     [isServer, runServer, setLocalCart],
   );

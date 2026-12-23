@@ -20,13 +20,18 @@ export default function OrderItemsCard({ order, itemAction }: Props) {
     <SectionCard title="Ürünler" subtitle={`${order.items.length} ürün`}>
       <Box sx={{ display: 'grid', gap: 4 }}>
         {order.items.map((i) => (
-          <Box key={i.productId} sx={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+          <Box key={i.listingId ?? i.productId} sx={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
             <Box component="img" src={i.image} alt={i.name} sx={{ width: 72, height: 72, borderRadius: `${radius.md}px`, objectFit: 'cover', bgcolor: colors.surfaceContainerLow }} />
             <Box sx={{ flex: 1, minWidth: 160 }}>
               <Typography variant="subtitle1">{i.name}</Typography>
               <Typography variant="body2" color="text.secondary" className="tabular-nums">
                 {i.quantity} adet × {formatPrice(i.unitPrice)}
               </Typography>
+              {i.sellerName && (
+                <Typography variant="caption" color="text.secondary">
+                  Satıcı: {i.sellerName}
+                </Typography>
+              )}
             </Box>
             <Typography variant="h6" className="tabular-nums">{formatPrice(i.unitPrice * i.quantity)}</Typography>
             {itemAction?.(i)}

@@ -1,4 +1,4 @@
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Typography } from '@mui/material';
 import ReceiptLongOutlined from '@mui/icons-material/ReceiptLongOutlined';
 import LocalShippingOutlined from '@mui/icons-material/LocalShippingOutlined';
 import { useState, useCallback } from 'react';
@@ -28,8 +28,9 @@ export default function OrderDetailPage() {
   const [reviewItem, setReviewItem] = useState<OrderItem | null>(null);
 
   // teslim edilen siparişte hangi ürünler henüz değerlendirilmemiş (productId -> yazabilir mi)
-  const delivered = order?.status === 'Teslim Edildi';
-  const productIds = delivered ? order.items.map((i) => i.productId) : [];
+  // çok satıcılı siparişte paketler ayrı teslim edilir: kalem bazında bakılır
+  const isDelivered = (i: OrderItem) => (i.status ?? order?.status) === 'Teslim Edildi';
+  const productIds = (order?.items ?? []).filter(isDelivered).map((i) => i.productId);
   const { data: canReview = {}, setData: setCanReview } = useAsync(
     async () =>
       Object.fromEntries(
@@ -82,9 +83,8 @@ export default function OrderDetailPage() {
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 300px' }, gap: 6, alignItems: 'start' }}>
         <OrderItemsCard
           order={order}
-          itemAction={
-            order.status === 'Teslim Edildi'
-              ? (item) => (
+          itemAction={(item) =>
+            isDelivered(item) ? (
                   <Box sx={{ display: 'flex', gap: 2 }}>
                     {canReview[item.productId] === false ? (
                       <Button size="small" variant="outlined" color="inherit" disabled>
@@ -99,8 +99,7 @@ export default function OrderDetailPage() {
                       İade Talebi
                     </Button>
                   </Box>
-                )
-              : undefined
+                ) : null
           }
         />
         <Box sx={{ display: 'grid', gap: 6 }}>
@@ -115,6 +114,25 @@ export default function OrderDetailPage() {
               ]}
             />
           </SectionCard>
+          {(order.shipments?.length ?? 0) > 1 && (
+            <SectionCard title="Paketler" subtitle={`${order.shipments!.length} satıcıdan ayrı gönderim`}>
+              <Box sx={{ display: 'grid', gap: 4 }}>
+                {order.shipments!.map((s) => (
+                  <Box key={s.id} sx={{ display: 'grid', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+                      <Typography variant="subtitle2">{s.sellerName}</Typography>
+                      <StatusChip status={s.status} />
+                    </Box>
+                    <Typography variant="caption" color="text.secondary">
+                      {s.items.reduce((n, i) => n + i.quantity, 0)} ürün
+                      {s.trackingNo ? ` · ${s.cargoCompany ?? 'Kargo'} · ${s.trackingNo}` : ''}
+                      {s.deliveredAt ? ` · Teslim: ${formatDate(s.deliveredAt)}` : ''}
+                    </Typography>
+                  </Box>
+                ))}
+              </Box>
+            </SectionCard>
+          )}
           <SectionCard title="Teslimat Adresi">
             <InfoList items={[{ label: 'Alıcı', value: order.customerName }, { label: 'Adres', value: order.address }]} />
           </SectionCard>

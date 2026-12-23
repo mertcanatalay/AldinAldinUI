@@ -19,6 +19,7 @@ import ProductImagesField from '../../components/form/ProductImagesField';
 import type { ImageSlot } from '../../utils/productImages';
 import { resolveCategory, type CategoryValue } from '../../utils/category';
 import { formatPrice } from '../../utils/format';
+import CatalogSearchDialog from '../../components/seller/CatalogSearchDialog';
 import { colors, radius } from '../../theme/tokens';
 
 
@@ -28,6 +29,8 @@ export default function SellerProductsPage() {
   const [category, setCategory] = useState<Category | null>(null);
   const [search, setSearch] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
+  // Ürün Ekle 1. adım: katalogda ara (varsa teklif ver), yoksa hızlı ekleme formu
+  const [catalogOpen, setCatalogOpen] = useState(false);
   const [toDelete, setToDelete] = useState<Product | null>(null);
 
   const visible = useMemo(() => {
@@ -95,7 +98,7 @@ export default function SellerProductsPage() {
             <EditOutlined fontSize="small" />
           </IconButton>
         </Tooltip>
-        <Tooltip title="Sil">
+        <Tooltip title="Satıştan kaldır">
           <IconButton size="small" color="error" onClick={() => setToDelete(row.original)}>
             <DeleteOutline fontSize="small" />
           </IconButton>
@@ -154,7 +157,7 @@ export default function SellerProductsPage() {
     if (!toDelete) return;
     await productService.remove(toDelete.id);
     setData(products.filter((p) => p.id !== toDelete.id));
-    toast.info(`${toDelete.name} silindi`);
+    toast.info(`${toDelete.name} satıştan kaldırıldı`);
     setToDelete(null);
   };
 
@@ -171,7 +174,7 @@ export default function SellerProductsPage() {
           <Typography variant="body2" color="text.secondary" sx={{ ml: 2 }}>
             {visible.length} ürün
           </Typography>
-          <Button variant="contained" startIcon={<Add />} sx={{ ml: 'auto' }} onClick={() => setDialogOpen(true)}>
+          <Button variant="contained" startIcon={<Add />} sx={{ ml: 'auto' }} onClick={() => setCatalogOpen(true)}>
             Yeni Ürün Ekle
           </Button>
         </Box>
@@ -181,7 +184,17 @@ export default function SellerProductsPage() {
         </Box>
       </Box>
 
-      {/* Hızlı ürün ekleme */}
+      <CatalogSearchDialog
+        open={catalogOpen}
+        onClose={() => setCatalogOpen(false)}
+        onCreateNew={() => {
+          setCatalogOpen(false);
+          setDialogOpen(true);
+        }}
+        onListed={(p) => setData([p, ...products])}
+      />
+
+      {/* Hızlı ürün ekleme (katalogda olmayan yeni ürün) */}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="sm" fullWidth slotProps={{ paper: { sx: { borderRadius: `${radius.xl}px` } } }}>
         <Box component="form" onSubmit={createProduct}>
           <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -218,18 +231,23 @@ export default function SellerProductsPage() {
       </Dialog>
 
       <Dialog open={!!toDelete} onClose={() => setToDelete(null)}>
-        <DialogTitle>Ürünü sil</DialogTitle>
+        <DialogTitle>Ürünü satıştan kaldır</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
-            <strong>{toDelete?.name}</strong> ürününü silmek istediğinize emin misiniz?
+            <strong>{toDelete?.name}</strong> ürününü mağazanızda satmayı bırakmak istediğinize emin misiniz?
           </Typography>
+          {(toDelete?.offerCount ?? 0) > 1 && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+              Ürünü başka satıcılar da sattığı için katalogda kalmaya devam edecek; yalnızca sizin teklifiniz kaldırılır.
+            </Typography>
+          )}
         </DialogContent>
         <DialogActions sx={{ px: 6, pb: 5 }}>
           <Button color="inherit" onClick={() => setToDelete(null)}>
             Vazgeç
           </Button>
           <Button variant="contained" color="error" onClick={confirmDelete}>
-            Sil
+            Satıştan Kaldır
           </Button>
         </DialogActions>
       </Dialog>

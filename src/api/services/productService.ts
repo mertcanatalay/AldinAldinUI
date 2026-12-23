@@ -1,11 +1,22 @@
 import { axiosClient, mockResponse, USE_MOCK } from '../axiosClient';
 import { products, reviews } from '../../data/mockData';
-import type { Category, Product, Review } from '../../types';
+import type { CatalogMatch, Category, Product, ProductStatus, Review } from '../../types';
 import { slotSrc, type ImageSlot } from '../../utils/productImages';
 
 export interface ProductQuery {
   category?: Category;
   search?: string;
+}
+
+export interface NewListing {
+  productId: string;
+  sku: string;
+  price: number;
+  oldPrice?: number;
+  stock: number;
+  status: ProductStatus;
+  freeShipping: boolean;
+  shipsToday: boolean;
 }
 
 export const productService = {
@@ -27,6 +38,28 @@ export const productService = {
     return mockResponse(products);
   },
 
+  /** Satıcı paneli: ürün + satıcının kendi teklifi (canEditCatalog ile) */
+  async getSellerProduct(id: string): Promise<Product | undefined> {
+    if (!USE_MOCK) return (await axiosClient.get<Product>(`/seller/products/${id}`)).data;
+    return mockResponse(products.find((p) => p.id === id));
+  },
+
+  /** Ürün Ekle: katalogda barkod / ad / marka ile ara */
+  async searchCatalog(q: string): Promise<CatalogMatch[]> {
+    if (!USE_MOCK) return (await axiosClient.get<CatalogMatch[]>('/seller/catalog', { params: { q } })).data;
+    const s = q.toLocaleLowerCase('tr-TR');
+    return mockResponse(
+      products
+        .filter((p) => `${p.name} ${p.brand}`.toLocaleLowerCase('tr-TR').includes(s))
+        .map((p) => ({ id: p.id, name: p.name, brand: p.brand, category: p.category, subCategory: p.subCategory, image: p.image, offerCount: 1, lowestPrice: p.price, alreadySelling: false })),
+    );
+  },
+
+  /** Katalogdaki mevcut ürünü kendi fiyat ve stoğunla satmaya başla */
+  async createListing(payload: NewListing): Promise<Product> {
+    return (await axiosClient.post<Product>('/seller/listings', payload)).data;
+  },
+
   async getById(id: string): Promise<Product | undefined> {
     if (!USE_MOCK) return (await axiosClient.get<Product>(`/products/${id}`)).data;
     return mockResponse(products.find((p) => p.id === id));
@@ -42,6 +75,7 @@ export const productService = {
    * Yeni dosyalar API'de ürün bilgileri doğrulandıktan sonra yüklenir; ilk görsel kapak.
    */
   async save(id: string | undefined, product: Omit<Product, 'id' | 'image' | 'images'>, images: ImageSlot[]): Promise<Product> {
+    // id: ürün Id'si. Satıcının bu üründeki teklifi güncellenir; katalog bilgileri yalnızca katalog sahibi mağazada değişir.
     if (USE_MOCK) {
       const urls = images.map(slotSrc);
       return mockResponse({ ...product, id: id ?? crypto.randomUUID(), image: urls[0] ?? '', images: urls });

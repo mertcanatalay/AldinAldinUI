@@ -22,8 +22,8 @@ export default function OrderConfirmationPage() {
   if (loading && !state) return <PageLoader />;
 
   const items = state
-    ? state.items.map((i) => ({ key: i.product.id, name: i.product.name, image: i.product.image, quantity: i.quantity, price: i.product.price * i.quantity }))
-    : (order?.items ?? []).map((i) => ({ key: i.productId, name: i.name, image: i.image, quantity: i.quantity, price: i.unitPrice * i.quantity }));
+    ? state.items.map((i) => ({ key: `${i.product.listingId ?? i.product.id}:${i.color ?? ''}`, name: i.product.name, image: i.product.image, quantity: i.quantity, price: i.product.price * i.quantity }))
+    : (order?.items ?? []).map((i) => ({ key: i.listingId ?? i.productId, name: i.name, image: i.image, quantity: i.quantity, price: i.unitPrice * i.quantity }));
   const total = state?.total ?? order?.total ?? 0;
   const estimated = order?.estimatedDelivery ? formatDate(order.estimatedDelivery) : '3-5 iş günü';
 

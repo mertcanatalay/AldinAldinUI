@@ -12,6 +12,7 @@ import SectionCard from '../../components/common/SectionCard';
 import OptionCard from '../../components/common/OptionCard';
 import OrderSummaryCard from '../../components/common/OrderSummaryCard';
 import { formatPrice } from '../../utils/format';
+import { listingIdOf } from '../../utils/offers';
 import { colors, radius } from '../../theme/tokens';
 
 
@@ -41,7 +42,7 @@ export default function CheckoutPage() {
       const { orderNo } = await orderService.create({
         addressId,
         shipping,
-        items: cart.map((i) => ({ productId: i.product.id, quantity: i.quantity, color: i.color })),
+        items: cart.map((i) => ({ listingId: listingIdOf(i.product), quantity: i.quantity, color: i.color })),
       });
       const summary = { orderNo, total, items: cart };
       clearCart();
@@ -165,7 +166,7 @@ export default function CheckoutPage() {
           header={
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
               {cart.map(({ product, quantity, color }) => (
-                <Box key={`${product.id}:${color ?? ''}`} sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
+                <Box key={`${listingIdOf(product)}:${color ?? ''}`} sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
                   <Box
                     component="img"
                     src={product.image}

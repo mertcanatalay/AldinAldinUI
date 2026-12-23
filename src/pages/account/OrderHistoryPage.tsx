@@ -13,13 +13,19 @@ import StatusChip from '../../components/common/StatusChip';
 import EmptyState from '../../components/common/EmptyState';
 import type { Order, OrderStatus } from '../../types';
 import { formatPrice, formatDate } from '../../utils/format';
+import { withOffer } from '../../utils/offers';
 import { colors, radius } from '../../theme/tokens';
 
 const FILTERS: (OrderStatus | 'Tümü')[] = ['Tümü', 'Hazırlanıyor', 'Kargoda', 'Teslim Edildi'];
 
 function orderInfo(o: Order) {
   if (o.status === 'Teslim Edildi') return `${formatDate(o.deliveredAt)} tarihinde teslim edildi`;
-  if (o.status === 'Kargoda') return `Kargo Firması: ${o.cargoCompany}`;
+  if (o.status === 'Kargoda') {
+    // çok satıcılı siparişte paketler ayrı ilerler
+    const n = o.shipments?.length ?? 1;
+    if (n > 1) return `${o.shipments!.filter((s) => s.status === 'Kargoda' || s.status === 'Teslim Edildi').length}/${n} paket yolda`;
+    return `Kargo Firması: ${o.cargoCompany ?? '-'}`;
+  }
   return `Tahmini teslimat: ${formatDate(o.estimatedDelivery) || '-'}`;
 }
 
@@ -34,7 +40,10 @@ export default function OrderHistoryPage() {
   const buyAgain = async (o: Order) => {
     for (const item of o.items) {
       const p = await productService.getById(item.productId);
-      if (p) addToCart(p, item.quantity);
+      if (!p) continue;
+      // önceki satıcının teklifi hâlâ satıştaysa ondan, değilse öne çıkan tekliften
+      const same = p.offers?.find((o) => o.listingId === item.listingId && o.stock > 0);
+      addToCart(same ? withOffer(p, same) : p, item.quantity);
     }
   };
 
@@ -88,7 +97,7 @@ export default function OrderHistoryPage() {
                 <Box sx={{ display: 'flex', gap: 2 }}>
                   {o.items.map((i) => (
                     <Box
-                      key={i.productId}
+                      key={i.listingId ?? i.productId}
                       component="img"
                       src={i.image}
                       alt={i.name}

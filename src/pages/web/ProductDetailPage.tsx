@@ -18,6 +18,7 @@ import QuantityStepper from '../../components/common/QuantityStepper';
 import EmptyState from '../../components/common/EmptyState';
 import SectionCard from '../../components/common/SectionCard';
 import { formatDate, formatPrice } from '../../utils/format';
+import { withOffer } from '../../utils/offers';
 import { colors, radius } from '../../theme/tokens';
 
 export default function ProductDetailPage() {
@@ -29,13 +30,19 @@ export default function ProductDetailPage() {
   const [quantity, setQuantity] = useState(1);
   const [color, setColor] = useState<string | undefined>();
   const [activeImage, setActiveImage] = useState(0);
+  // seçili satıcı teklifi (varsayılan: öne çıkan teklif)
+  const [listingId, setListingId] = useState<string | undefined>();
 
   if (loading) return <PageLoader />;
   if (!product)
     return <EmptyState icon={<Inventory2Outlined />} title="Ürün bulunamadı" actionLabel="Ürünlere Dön" actionTo="/products" />;
 
   const selectedColor = color ?? product.colors?.[0]?.name;
-  const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
+  const offers = product.offers ?? [];
+  const selectedOffer = offers.find((o) => o.listingId === (listingId ?? product.listingId));
+  // fiyat / stok / satıcı seçili tekliften
+  const view = selectedOffer ? withOffer(product, selectedOffer) : product;
+  const discount = view.oldPrice ? Math.round((1 - view.price / view.oldPrice) * 100) : 0;
   const gallery = product.images?.length ? product.images : [product.image];
   const fav = isFavorite(product.id);
 
@@ -99,23 +106,23 @@ export default function ProductDetailPage() {
           <Typography variant="h2" component="h1">
             {product.name}
           </Typography>
-          {product.sellerId && (
+          {view.sellerId && (
             <Typography variant="body2" color="text.secondary" sx={{ mt: -3 }}>
               Satıcı:{' '}
-              <Typography component={Link} to={`/store/${product.sellerId}`} variant="subtitle2" sx={{ color: colors.primary, '&:hover': { textDecoration: 'underline' } }}>
-                {product.sellerName}
+              <Typography component={Link} to={`/store/${view.sellerId}`} variant="subtitle2" sx={{ color: colors.primary, '&:hover': { textDecoration: 'underline' } }}>
+                {view.sellerName}
               </Typography>
             </Typography>
           )}
 
           <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 3 }}>
             <Typography variant="h2" component="span" className="tabular-nums">
-              {formatPrice(product.price)}
+              {formatPrice(view.price)}
             </Typography>
-            {product.oldPrice && (
+            {view.oldPrice && (
               <>
                 <Typography variant="h5" component="span" color="text.secondary" sx={{ textDecoration: 'line-through' }} className="tabular-nums">
-                  {formatPrice(product.oldPrice)}
+                  {formatPrice(view.oldPrice)}
                 </Typography>
                 <Chip label={`%${discount} indirim`} size="small" sx={{ bgcolor: colors.secondaryContainer, color: colors.onSecondaryContainer }} />
               </>
@@ -152,14 +159,14 @@ export default function ProductDetailPage() {
           )}
 
           <Box sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
-            <QuantityStepper value={quantity} onChange={setQuantity} max={product.stock} />
+            <QuantityStepper value={quantity} onChange={setQuantity} max={view.stock} />
             <Button
               variant="contained"
               size="large"
               startIcon={<ShoppingBagOutlined />}
               sx={{ flex: 1 }}
-              disabled={product.stock === 0}
-              onClick={() => addToCart(product, quantity, selectedColor)}
+              disabled={view.stock === 0}
+              onClick={() => addToCart(view, quantity, selectedColor)}
             >
               Sepete Ekle
             </Button>
@@ -174,7 +181,7 @@ export default function ProductDetailPage() {
 
           <Paper variant="outlined" sx={{ p: 4, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 3, bgcolor: colors.surfaceContainerLow }}>
             {[
-              { icon: <LocalShippingOutlined />, label: 'Ücretsiz Kargo', show: product.freeShipping },
+              { icon: <LocalShippingOutlined />, label: 'Ücretsiz Kargo', show: view.freeShipping },
               { icon: <BoltOutlined />, label: '24 Saatte Kargoda', show: true },
               { icon: <VerifiedUserOutlined />, label: '2 Yıl Garanti', show: true },
             ]
@@ -188,6 +195,56 @@ export default function ProductDetailPage() {
                 </Box>
               ))}
           </Paper>
+
+          {offers.length > 1 && (
+            <Paper variant="outlined" sx={{ p: 4, display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <Typography variant="subtitle1">Bu ürünü satan satıcılar ({offers.length})</Typography>
+              {offers.map((o) => {
+                const active = o.listingId === view.listingId;
+                return (
+                  <Box
+                    key={o.listingId}
+                    sx={{
+                      display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap', p: 3,
+                      borderRadius: `${radius.md}px`,
+                      border: `1px solid ${active ? colors.primary : colors.outlineVariant}`,
+                      bgcolor: active ? colors.surfaceContainerLow : 'transparent',
+                    }}
+                  >
+                    <Box sx={{ flex: 1, minWidth: 160 }}>
+                      <Typography component={Link} to={`/store/${o.sellerId}`} variant="subtitle2" sx={{ color: colors.primary, '&:hover': { textDecoration: 'underline' } }}>
+                        {o.sellerName}
+                      </Typography>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 0.5, flexWrap: 'wrap' }}>
+                        {o.sellerRating > 0 && (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Star sx={{ fontSize: 14, color: colors.secondaryContainer }} />
+                            <Typography variant="caption" className="tabular-nums">{o.sellerRating}</Typography>
+                          </Box>
+                        )}
+                        {o.freeShipping && <Typography variant="caption" sx={{ color: 'success.main' }}>Ücretsiz kargo</Typography>}
+                        {o.shipsToday && <Typography variant="caption" sx={{ color: 'success.main' }}>Bugün kargoda</Typography>}
+                        {o.stock === 0 && <Typography variant="caption" color="error">Tükendi</Typography>}
+                      </Box>
+                    </Box>
+                    <Typography variant="h6" className="tabular-nums">{formatPrice(o.price)}</Typography>
+                    <Button
+                      size="small"
+                      variant={active ? 'contained' : 'outlined'}
+                      color={active ? 'primary' : 'inherit'}
+                      disabled={o.stock === 0}
+                      onClick={() => {
+                        setListingId(o.listingId);
+                        setQuantity(1);
+                      }}
+                    >
+                      {active ? 'Seçili' : 'Bu satıcıdan al'}
+                    </Button>
+                  </Box>
+                );
+              })}
+            </Paper>
+          )}
         </Box>
       </Box>
 

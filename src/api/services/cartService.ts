@@ -9,8 +9,9 @@ export interface ServerCart {
   standardShippingFee: number;
 }
 
+/** Sepet satırı satıcı teklifine bağlıdır */
 export interface CartLine {
-  productId: string;
+  listingId: string;
   quantity: number;
   color?: string;
 }
@@ -26,8 +27,8 @@ export const cartService = {
   async update(line: CartLine): Promise<ServerCart> {
     return (await axiosClient.put<ServerCart>('/cart/items', line)).data;
   },
-  async remove(productId: string, color?: string): Promise<ServerCart> {
-    return (await axiosClient.delete<ServerCart>(`/cart/items/${productId}`, { params: { color } })).data;
+  async remove(listingId: string, color?: string): Promise<ServerCart> {
+    return (await axiosClient.delete<ServerCart>(`/cart/items/${listingId}`, { params: { color } })).data;
   },
   async clear(): Promise<ServerCart> {
     return (await axiosClient.delete<ServerCart>('/cart')).data;

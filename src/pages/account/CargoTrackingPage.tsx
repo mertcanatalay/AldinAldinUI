@@ -56,21 +56,26 @@ export default function CargoTrackingPage() {
             </Typography>
           </Box>
 
-          {order.trackingNo && (
-            <Box sx={{ mt: 5, p: 4, borderRadius: `${radius.md}px`, bgcolor: colors.surfaceContainerLow, display: 'flex', alignItems: 'center', gap: 3 }}>
+          {/* her satıcı paketi kendi kargosuyla gelir; tek paketlide tek kart */}
+          {(order.shipments?.length
+            ? order.shipments.filter((sh) => sh.trackingNo).map((sh) => ({ key: sh.id, company: sh.cargoCompany, no: sh.trackingNo!, seller: order.shipments!.length > 1 ? sh.sellerName : null, status: sh.status }))
+            : order.trackingNo ? [{ key: 'order', company: order.cargoCompany, no: order.trackingNo, seller: null, status: null }] : []
+          ).map((t) => (
+            <Box key={t.key} sx={{ mt: 5, p: 4, borderRadius: `${radius.md}px`, bgcolor: colors.surfaceContainerLow, display: 'flex', alignItems: 'center', gap: 3 }}>
               <LocalShippingOutlined sx={{ color: colors.primary }} />
               <Box sx={{ flex: 1 }}>
                 <Typography variant="caption" color="text.secondary">
-                  {order.cargoCompany} · Takip No
+                  {[t.seller, t.company ?? 'Kargo'].filter(Boolean).join(' · ')} · Takip No
                 </Typography>
                 <Typography variant="h6" className="tabular-nums">
-                  {order.trackingNo}
+                  {t.no}
                 </Typography>
               </Box>
+              {t.status && t.seller && <StatusChip status={t.status} />}
               <Tooltip title="Kopyala">
                 <IconButton
                   onClick={() => {
-                    navigator.clipboard.writeText(order.trackingNo!);
+                    navigator.clipboard.writeText(t.no);
                     toast.success('Takip numarası kopyalandı');
                   }}
                 >
@@ -78,7 +83,7 @@ export default function CargoTrackingPage() {
                 </IconButton>
               </Tooltip>
             </Box>
-          )}
+          ))}
 
           {/* Adım göstergesi */}
           <Box sx={{ mt: 8, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', position: 'relative' }}>
@@ -128,7 +133,7 @@ export default function CargoTrackingPage() {
           <SectionCard title="Kargo Hareketleri">
             <Box component="ol" sx={{ listStyle: 'none', m: 0, p: 0 }}>
               {order.trackingEvents.map((ev, i) => (
-                <Box component="li" key={ev.title} sx={{ display: 'flex', gap: 4, pb: 5, position: 'relative' }}>
+                <Box component="li" key={`${ev.date}-${i}`} sx={{ display: 'flex', gap: 4, pb: 5, position: 'relative' }}>
                   <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <Box sx={{ width: 12, height: 12, mt: 1, borderRadius: '50%', bgcolor: i === 0 ? colors.secondaryContainer : colors.outlineVariant, flexShrink: 0 }} />
                     {i < order.trackingEvents!.length - 1 && <Box sx={{ width: 2, flex: 1, bgcolor: colors.outlineVariant, mt: 1 }} />}
@@ -147,17 +152,19 @@ export default function CargoTrackingPage() {
 
         <Box sx={{ display: 'grid', gap: 6, gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' } }}>
           <SectionCard title={<Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}><LocationOnOutlined sx={{ color: colors.primary }} />Teslimat Adresi</Box>}>
-            <Typography variant="subtitle1">{order.customerName} · Ev Adresi</Typography>
+            <Typography variant="subtitle1">{order.customerName}</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
               {order.address}
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-              0532 480 12 90
-            </Typography>
+            {order.customerPhone && (
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                {order.customerPhone}
+              </Typography>
+            )}
           </SectionCard>
           <SectionCard title="Kargodaki Ürün">
             {order.items.map((i) => (
-              <Box key={i.productId} sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
+              <Box key={i.listingId ?? i.productId} sx={{ display: 'flex', gap: 3, alignItems: 'center' }}>
                 <Box component="img" src={i.image} alt={i.name} sx={{ width: 64, height: 64, borderRadius: `${radius.md}px`, objectFit: 'cover' }} />
                 <Box>
                   <Typography variant="subtitle1">{i.name}</Typography>

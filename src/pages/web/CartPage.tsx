@@ -10,6 +10,7 @@ import QuantityStepper from '../../components/common/QuantityStepper';
 import OrderSummaryCard from '../../components/common/OrderSummaryCard';
 import EmptyState from '../../components/common/EmptyState';
 import { formatPrice } from '../../utils/format';
+import { listingIdOf } from '../../utils/offers';
 import { colors, radius } from '../../theme/tokens';
 
 export default function CartPage() {
@@ -45,7 +46,7 @@ export default function CartPage() {
       <Box sx={{ display: 'grid', gap: 6, gridTemplateColumns: { xs: '1fr', md: '1fr 360px' }, alignItems: 'start' }}>
         <Box component="section" sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {cart.map(({ product, quantity, color }) => (
-            <Paper key={`${product.id}:${color ?? ''}`} variant="outlined" sx={{ p: 4, display: 'flex', gap: 4, alignItems: 'center' }}>
+            <Paper key={`${listingIdOf(product)}:${color ?? ''}`} variant="outlined" sx={{ p: 4, display: 'flex', gap: 4, alignItems: 'center' }}>
               <Box
                 component={Link}
                 to={`/product/${product.id}`}
@@ -60,16 +61,21 @@ export default function CartPage() {
                 <Typography component={Link} to={`/product/${product.id}`} variant="h6" sx={{ '&:hover': { textDecoration: 'underline' } }}>
                   {product.name}
                 </Typography>
+                {product.sellerName && (
+                  <Typography variant="body2" color="text.secondary">
+                    Satıcı: <strong>{product.sellerName}</strong>
+                  </Typography>
+                )}
                 <Typography variant="subtitle2" sx={{ color: 'success.main' }}>
                   {product.freeShipping ? 'Ücretsiz Kargo' : '24 Saatte Kargoda'}
                 </Typography>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 2, gap: 3, flexWrap: 'wrap' }}>
-                  <QuantityStepper size="small" value={quantity} max={product.stock} onChange={(q) => updateQuantity(product.id, q, color)} />
+                  <QuantityStepper size="small" value={quantity} max={product.stock} onChange={(q) => updateQuantity(listingIdOf(product), q, color)} />
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                     <Typography variant="h4" className="tabular-nums">
                       {formatPrice(product.price * quantity)}
                     </Typography>
-                    <IconButton aria-label="Sepetten çıkar" onClick={() => removeFromCart(product.id, color)} sx={{ color: colors.error }}>
+                    <IconButton aria-label="Sepetten çıkar" onClick={() => removeFromCart(listingIdOf(product), color)} sx={{ color: colors.error }}>
                       <DeleteOutline />
                     </IconButton>
                   </Box>

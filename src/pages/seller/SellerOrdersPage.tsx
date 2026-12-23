@@ -137,7 +137,7 @@ export default function SellerOrdersPage() {
                   </Typography>
                   <Box component="ul" sx={{ m: 0, pl: 5, display: 'grid', gap: 1 }}>
                     {selected.items.map((i) => (
-                      <Typography component="li" variant="body2" key={i.productId}>
+                      <Typography component="li" variant="body2" key={i.listingId ?? i.productId}>
                         {i.name} ({i.quantity}x {formatPrice(i.unitPrice)})
                       </Typography>
                     ))}

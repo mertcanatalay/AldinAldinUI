@@ -91,9 +91,16 @@ export default function ProductCard({ product, actionLabel = 'Sepete Ekle', show
           {product.name}
         </Typography>
         <Box sx={{ mt: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
-          <Typography variant="h4" className="tabular-nums">
-            {formatPrice(product.price)}
-          </Typography>
+          <Box>
+            <Typography variant="h4" className="tabular-nums">
+              {formatPrice(product.price)}
+            </Typography>
+            {(product.offerCount ?? 0) > 1 && (
+              <Typography variant="caption" color="text.secondary">
+                {product.offerCount} satıcı
+              </Typography>
+            )}
+          </Box>
           <Button
             variant="contained"
             size="small"
