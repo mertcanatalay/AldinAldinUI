@@ -1,5 +1,5 @@
 import { toast } from 'react-toastify';
-import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, TextField } from '@mui/material';
 import ArrowBack from '@mui/icons-material/ArrowBack';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -17,12 +17,6 @@ import { resolveCategory } from '../../utils/category';
 import CatalogSearchDialog from '../../components/seller/CatalogSearchDialog';
 import { colors, radius } from '../../theme/tokens';
 
-const COLOR_OPTIONS = [
-  { name: 'Orman Yeşili', hex: '#2F4A3A' },
-  { name: 'Koyu Lacivert', hex: '#142850' },
-  { name: 'Krem', hex: '#EDE4D3' },
-];
-
 type FormState = {
   name: string;
   sku: string;
@@ -36,7 +30,6 @@ type FormState = {
   criticalStock: string;
   category: string;
   subCategory: string;
-  colors: string[];
   images: ImageSlot[];
   status: ProductStatus;
   freeShipping: boolean;
@@ -57,7 +50,6 @@ const empty: FormState = {
   criticalStock: '5',
   category: '',
   subCategory: '',
-  colors: [],
   images: [],
   status: 'Yayında',
   freeShipping: true,
@@ -77,7 +69,6 @@ const fromProduct = (p: Product): FormState => ({
   stock: String(p.stock),
   category: p.category,
   subCategory: p.subCategory ?? '',
-  colors: p.colors?.map((c) => c.name) ?? [],
   images: slotsFromProduct(p.images, p.image),
   status: p.status,
   freeShipping: p.freeShipping,
@@ -136,7 +127,7 @@ function ProductForm({ id, initial, loading, tree, catalogLocked, offerCount }: 
       stock: Number(form.stock),
       category: form.category,
       subCategory: form.subCategory,
-      colors: COLOR_OPTIONS.filter((c) => form.colors.includes(c.name)),
+      colors: [],
       status: form.status,
       freeShipping: form.freeShipping,
       shipsToday: form.shipsToday,
@@ -256,27 +247,6 @@ function ProductForm({ id, initial, loading, tree, catalogLocked, offerCount }: 
                       onChange={(v) => setForm((f) => ({ ...f, ...v }))}
                     />
                   )}
-                </Box>
-                <Typography variant="subtitle2" color="text.secondary" sx={{ mt: 5, mb: 2 }}>
-                  Renk Seçenekleri
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
-                  {COLOR_OPTIONS.map((c) => {
-                    const active = form.colors.includes(c.name);
-                    return (
-                      <Button
-                        key={c.name}
-                        size="small"
-                        variant={active ? 'contained' : 'outlined'}
-                        color={active ? 'primary' : 'inherit'}
-                        disabled={catalogLocked}
-                        startIcon={<Box sx={{ width: 12, height: 12, borderRadius: '50%', bgcolor: c.hex, border: `1px solid ${colors.outlineVariant}` }} />}
-                        onClick={() => set('colors', active ? form.colors.filter((x) => x !== c.name) : [...form.colors, c.name])}
-                      >
-                        {c.name}
-                      </Button>
-                    );
-                  })}
                 </Box>
               </SectionCard>
             </Box>

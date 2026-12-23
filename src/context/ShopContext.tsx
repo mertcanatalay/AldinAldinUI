@@ -5,6 +5,7 @@ import { useAuth } from './AuthContext';
 import { useRealtimeEvent } from './RealtimeContext';
 import { USE_MOCK } from '../api/axiosClient';
 import { cartService, type ServerCart } from '../api/services/cartService';
+import { favoriteService } from '../api/services/favoriteService';
 import { listingIdOf } from '../utils/offers';
 
 const CART_KEY = 'aldinaldin_cart';
@@ -67,7 +68,29 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const isServer = !USE_MOCK && user?.role === 'buyer';
   const [localCart, setLocalCart] = usePersistentState<CartItem[]>(CART_KEY, []);
   const [remote, setRemote] = useState<{ userId: string; cart: ServerCart } | null>(null);
-  const [favorites, setFavorites] = usePersistentState<Product[]>(FAV_KEY, []);
+  // favoriler: alıcı girişliyse hesapta (web + mobil ortak), misafirde tarayıcıda
+  const [localFavs, setLocalFavs] = usePersistentState<Product[]>(FAV_KEY, []);
+  const [remoteFavs, setRemoteFavs] = useState<{ userId: string; items: Product[] } | null>(null);
+
+  // girişte: tarayıcıdaki favoriler hesaba aktarılır, yoksa hesaptaki liste yüklenir
+  useEffect(() => {
+    if (!isServer || !user) return;
+    let active = true;
+    const pending = JSON.parse(localStorage.getItem(FAV_KEY) ?? '[]') as Product[];
+    const request = pending.length ? favoriteService.merge(pending.map((p) => p.id)) : favoriteService.get();
+    request
+      .then((items) => {
+        if (!active) return;
+        if (pending.length) setLocalFavs([]);
+        setRemoteFavs({ userId: user.id, items });
+      })
+      .catch(() => undefined);   // hata mesajını axios interceptor'ı gösterir
+    return () => {
+      active = false;
+    };
+  }, [isServer, user, setLocalFavs]);
+
+  const favorites = isServer ? (remoteFavs?.userId === user?.id ? remoteFavs!.items : []) : localFavs;
 
   // girişte: misafir sepeti varsa sunucuya birleştir, yoksa sunucu sepetini yükle
   useEffect(() => {
@@ -152,11 +175,20 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   const isFavorite = useCallback((id: string) => favorites.some((p) => p.id === id), [favorites]);
 
   const toggleFavorite = useCallback(
-    (product: Product) =>
-      setFavorites((prev) =>
-        prev.some((p) => p.id === product.id) ? prev.filter((p) => p.id !== product.id) : [...prev, product],
-      ),
-    [setFavorites],
+    (product: Product) => {
+      const toggle = (prev: Product[]) =>
+        prev.some((p) => p.id === product.id) ? prev.filter((p) => p.id !== product.id) : [product, ...prev];
+      if (!isServer || !user) return setLocalFavs(toggle);
+
+      // anında göster, API başarısız olursa geri al
+      const wasFav = favorites.some((p) => p.id === product.id);
+      const before = favorites;
+      setRemoteFavs({ userId: user.id, items: toggle(favorites) });
+      (wasFav ? favoriteService.remove(product.id) : favoriteService.add(product.id)).catch(() =>
+        setRemoteFavs({ userId: user.id, items: before }),
+      );
+    },
+    [isServer, user, favorites, setLocalFavs],
   );
 
   const value = useMemo<ShopContextValue>(() => {
