@@ -25,7 +25,8 @@ interface Props {
 /**
  * Satıcı "Ürün Ekle" ilk adımı: ürün katalogda varsa yeni ürün açmak yerine kendi fiyat ve stoğuyla teklif verir.
  * Böylece aynı ürün katalogda tek kart olarak kalır, yorumlar ve puan bölünmez.
- */
+ */import BarcodeScanButton from '../form/BarcodeScanButton';
+
 export default function CatalogSearchDialog({ open, onClose, onCreateNew, onListed }: Props) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<CatalogMatch[] | null>(null);
@@ -101,7 +102,7 @@ export default function CatalogSearchDialog({ open, onClose, onCreateNew, onList
               placeholder="Barkod, ürün adı veya marka"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              slotProps={{ input: { startAdornment: <InputAdornment position="start"><Search /></InputAdornment> } }}
+              slotProps={{ input: { startAdornment: <InputAdornment position="start"><Search /></InputAdornment>, endAdornment: <BarcodeScanButton onDetected={setQ} /> } }}
             />
 
             {searching && <Typography variant="body2" color="text.secondary">Aranıyor…</Typography>}

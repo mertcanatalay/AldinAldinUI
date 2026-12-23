@@ -14,6 +14,7 @@ import CategoryPicker from '../../components/form/CategoryPicker';
 import ProductImagesField from '../../components/form/ProductImagesField';
 import { slotsFromProduct, type ImageSlot } from '../../utils/productImages';
 import { resolveCategory } from '../../utils/category';
+import BarcodeScanButton from '../../components/form/BarcodeScanButton';
 import CatalogSearchDialog from '../../components/seller/CatalogSearchDialog';
 import { colors, radius } from '../../theme/tokens';
 import { warrantyLabel } from '../../utils/format';
@@ -221,7 +222,7 @@ function ProductForm({ id, initial, loading, tree, catalogLocked, offerCount }: 
                     value={form.barcode}
                     onChange={(e) => set('barcode', e.target.value)}
                     helperText="Diğer satıcıların aynı ürünü bulmasını sağlar"
-                    slotProps={{ htmlInput: { maxLength: 50 } }}
+                    slotProps={{ htmlInput: { maxLength: 50 }, input: { endAdornment: catalogLocked ? undefined : <BarcodeScanButton onDetected={(code) => set('barcode', code)} /> } }}
                   />
                   <TextField label="Marka" required disabled={catalogLocked} value={form.brand} onChange={(e) => set('brand', e.target.value)} />
                   <TextField
