@@ -1,5 +1,4 @@
 import { Box, Typography } from '@mui/material';
-import ShoppingBagOutlined from '@mui/icons-material/ShoppingBagOutlined';
 import { Link } from 'react-router';
 import { colors, radius } from '../../theme/tokens';
 
@@ -13,18 +12,17 @@ export default function BrandLogo({ to = '/', subtitle, inverted }: Props) {
   return (
     <Box component={Link} to={to} sx={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
       <Box
+        component="img"
+        src="/logo-mark.png"
+        alt=""
         sx={{
-          width: 40,
-          height: 40,
-          borderRadius: `${radius.md}px`,
-          bgcolor: inverted ? colors.onPrimary : colors.primary,
-          color: inverted ? colors.primary : colors.onPrimary,
-          display: 'grid',
-          placeItems: 'center',
+          width: 44,
+          height: 44,
+          objectFit: 'contain',
+          // koyu zeminde lacivert kısım kaybolmasın
+          ...(inverted && { bgcolor: colors.onPrimary, borderRadius: `${radius.md}px`, p: 0.5 }),
         }}
-      >
-        <ShoppingBagOutlined sx={{ fontSize: 22 }} />
-      </Box>
+      />
       <Box>
         <Typography variant="h5" sx={{ color: inverted ? colors.onPrimary : colors.onSurface, letterSpacing: -0.2 }}>
           AldinAldin
