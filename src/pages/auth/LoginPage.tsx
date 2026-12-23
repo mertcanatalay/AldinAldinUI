@@ -29,7 +29,7 @@ export default function LoginPage() {
     try {
       const user = await login({ email, password });
       toast.success(`Hoş geldiniz, ${user.firstName}!`);
-      navigate(from ?? (user.role === 'seller' ? '/admin' : '/'), { replace: true });
+      navigate(from ?? (user.role === 'seller' ? '/seller' : '/'), { replace: true });
     } finally {
       setLoading(false);
     }

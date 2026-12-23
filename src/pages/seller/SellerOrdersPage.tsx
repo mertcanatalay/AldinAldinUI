@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { orderService } from '../../api/services/orderService';
 import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { useAsync } from '../../hooks/useAsync';
-import AdminTopbar from '../../components/layout/AdminTopbar';
+import SellerTopbar from '../../components/layout/SellerTopbar';
 import StatusChip from '../../components/common/StatusChip';
 import PageLoader from '../../components/common/PageLoader';
 import type { OrderStatus } from '../../types';
@@ -13,7 +13,7 @@ import { ORDER_STATUSES } from '../../utils/constants';
 import { formatPrice, formatDate } from '../../utils/format';
 import { colors } from '../../theme/tokens';
 
-export default function AdminOrdersPage() {
+export default function SellerOrdersPage() {
   const { data: orders = [], setData, loading, reload } = useAsync(() => orderService.getStoreOrders());
   useRealtimeEvent('notification', useCallback((n) => n.type === 'order' && reload(), [reload]));
   const [filter, setFilter] = useState<OrderStatus | 'Tümü'>('Tümü');
@@ -50,7 +50,7 @@ export default function AdminOrdersPage() {
 
   return (
     <>
-      <AdminTopbar title="Sipariş Yönetimi" searchPlaceholder="Sipariş no veya müşteri..." onSearch={setSearch} />
+      <SellerTopbar title="Sipariş Yönetimi" searchPlaceholder="Sipariş no veya müşteri..." onSearch={setSearch} />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
           {(['Tümü', ...ORDER_STATUSES] as const).map((f) => (
@@ -154,7 +154,7 @@ export default function AdminOrdersPage() {
                 <Button variant="contained" size="large" onClick={saveStatus} loading={saving} disabled={newStatus === selected.status}>
                   Durumu Kaydet
                 </Button>
-                <Button component={Link} to={`/admin/orders/${selected.orderNo}`} color="primary">
+                <Button component={Link} to={`/seller/orders/${selected.orderNo}`} color="primary">
                   Sipariş Detayını Gör
                 </Button>
               </Paper>

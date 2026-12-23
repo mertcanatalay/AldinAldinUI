@@ -15,13 +15,13 @@ export function RequireAuth({ role }: { role?: UserRole }) {
 /** Alışveriş sayfaları yalnızca alıcı/misafir içindir; satıcı hesabı sadece satış panelini kullanır. */
 export function NoSeller() {
   const { user } = useAuth();
-  if (user?.role === 'seller') return <Navigate to="/admin" replace />;
+  if (user?.role === 'seller') return <Navigate to="/seller" replace />;
   return <Outlet />;
 }
 
 /** Giriş yapmış kullanıcıyı auth sayfalarından uzak tutar. */
 export function GuestOnly() {
   const { user } = useAuth();
-  if (user) return <Navigate to={user.role === 'seller' ? '/admin' : '/'} replace />;
+  if (user) return <Navigate to={user.role === 'seller' ? '/seller' : '/'} replace />;
   return <Outlet />;
 }

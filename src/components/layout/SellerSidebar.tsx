@@ -13,16 +13,16 @@ import { useAuth } from '../../context/AuthContext';
 import { initials } from '../../utils/format';
 import { colors, motion, radius } from '../../theme/tokens';
 
-export const ADMIN_SIDEBAR_WIDTH = 272;
+export const SELLER_SIDEBAR_WIDTH = 272;
 
 const items = [
-  { to: '/admin', label: 'Dashboard', icon: <DashboardOutlined />, end: true },
-  { to: '/admin/orders', label: 'Siparişler', icon: <ReceiptLongOutlined />, badge: 14 },
-  { to: '/admin/products', label: 'Ürünler', icon: <Inventory2Outlined /> },
-  { to: '/admin/returns', label: 'İadeler', icon: <AssignmentReturnOutlined />, badge: 1 },
-  { to: '/admin/reviews', label: 'Değerlendirmeler', icon: <RateReviewOutlined /> },
-  { to: '/admin/notifications', label: 'Bildirimler', icon: <NotificationsNoneOutlined />, badge: 3 },
-  { to: '/admin/account', label: 'Satıcı Hesabım', icon: <ManageAccountsOutlined /> },
+  { to: '/seller', label: 'Dashboard', icon: <DashboardOutlined />, end: true },
+  { to: '/seller/orders', label: 'Siparişler', icon: <ReceiptLongOutlined />, badge: 14 },
+  { to: '/seller/products', label: 'Ürünler', icon: <Inventory2Outlined /> },
+  { to: '/seller/returns', label: 'İadeler', icon: <AssignmentReturnOutlined />, badge: 1 },
+  { to: '/seller/reviews', label: 'Değerlendirmeler', icon: <RateReviewOutlined /> },
+  { to: '/seller/notifications', label: 'Bildirimler', icon: <NotificationsNoneOutlined />, badge: 3 },
+  { to: '/seller/account', label: 'Satıcı Hesabım', icon: <ManageAccountsOutlined /> },
 ];
 
 const linkSx = {
@@ -43,7 +43,7 @@ const linkSx = {
   '&.active .MuiChip-root': { bgcolor: colors.secondaryContainer, color: colors.onSecondaryContainer },
 } as const;
 
-export default function AdminSidebar() {
+export default function SellerSidebar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const fullName = user?.role === 'seller' ? `${user.firstName} ${user.lastName}` : 'Ahmet Yılmaz';
@@ -52,7 +52,7 @@ export default function AdminSidebar() {
     <Box
       component="aside"
       sx={{
-        width: ADMIN_SIDEBAR_WIDTH,
+        width: SELLER_SIDEBAR_WIDTH,
         flexShrink: 0,
         height: '100vh',
         position: 'sticky',
@@ -65,7 +65,7 @@ export default function AdminSidebar() {
       }}
     >
       <Box sx={{ px: 2, py: 2 }}>
-        <BrandLogo to="/admin" subtitle="Yönetim Paneli" />
+        <BrandLogo to="/seller" subtitle="Yönetim Paneli" />
       </Box>
       <Box component="nav" sx={{ display: 'grid', gap: 1, mt: 8 }}>
         {items.map((i) => (
@@ -86,7 +86,7 @@ export default function AdminSidebar() {
       <Box sx={{ mt: 'auto', display: 'grid', gap: 3 }}>
         <Divider />
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Box component={Link} to="/admin/account" sx={{ display: 'flex', alignItems: 'center', gap: 3, px: 2, flex: 1, minWidth: 0 }}>
+        <Box component={Link} to="/seller/account" sx={{ display: 'flex', alignItems: 'center', gap: 3, px: 2, flex: 1, minWidth: 0 }}>
           <Avatar sx={{ bgcolor: colors.primaryContainer, fontFamily: 'Manrope', fontWeight: 700, fontSize: 14 }}>
             {initials(fullName)}
           </Avatar>

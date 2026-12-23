@@ -386,10 +386,10 @@ export const notificationPreferences: NotificationPreferences = {
 /* ---------- Satıcı bildirimleri ---------- */
 
 export const sellerNotifications: AppNotification[] = [
-  { id: 'n1', type: 'order', title: 'Yeni sipariş', message: 'ALD-4821 numaralı sipariş hazırlanmayı bekliyor.', date: '12 Ara 2026 · 14:20', read: false, link: '/admin/orders/ALD-4821' },
-  { id: 'n2', type: 'stock', title: 'Kritik stok', message: `${espresso.name} stoğu 5 adedin altına düştü.`, date: '12 Ara 2026 · 09:05', read: false, link: `/admin/products/${espresso.id}/edit` },
-  { id: 'n3', type: 'return', title: 'İade talebi', message: 'ALD-4712 siparişi için iade talebi oluşturuldu.', date: '11 Ara 2026 · 18:40', read: false, link: '/admin/returns' },
-  { id: 'n4', type: 'review', title: 'Yeni değerlendirme', message: `${kulaklik.name} için 5 yıldızlı yorum yapıldı.`, date: '10 Ara 2026 · 11:12', read: true, link: '/admin/reviews' },
+  { id: 'n1', type: 'order', title: 'Yeni sipariş', message: 'ALD-4821 numaralı sipariş hazırlanmayı bekliyor.', date: '12 Ara 2026 · 14:20', read: false, link: '/seller/orders/ALD-4821' },
+  { id: 'n2', type: 'stock', title: 'Kritik stok', message: `${espresso.name} stoğu 5 adedin altına düştü.`, date: '12 Ara 2026 · 09:05', read: false, link: `/seller/products/${espresso.id}/edit` },
+  { id: 'n3', type: 'return', title: 'İade talebi', message: 'ALD-4712 siparişi için iade talebi oluşturuldu.', date: '11 Ara 2026 · 18:40', read: false, link: '/seller/returns' },
+  { id: 'n4', type: 'review', title: 'Yeni değerlendirme', message: `${kulaklik.name} için 5 yıldızlı yorum yapıldı.`, date: '10 Ara 2026 · 11:12', read: true, link: '/seller/reviews' },
   { id: 'n5', type: 'system', title: 'Ödeme aktarıldı', message: 'Kasım ayı hakedişiniz banka hesabınıza aktarıldı.', date: '01 Ara 2026 · 10:00', read: true },
 ];
 

@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router';
 import { toast } from 'react-toastify';
 import { productService } from '../../api/services/productService';
 import { useAsync } from '../../hooks/useAsync';
-import AdminTopbar from '../../components/layout/AdminTopbar';
+import SellerTopbar from '../../components/layout/SellerTopbar';
 import StatusChip from '../../components/common/StatusChip';
 import type { Category, Product } from '../../types';
 import { categoryService } from '../../api/services/categoryService';
@@ -22,7 +22,7 @@ import { formatPrice } from '../../utils/format';
 import { colors, radius } from '../../theme/tokens';
 
 
-export default function AdminProductsPage() {
+export default function SellerProductsPage() {
   const navigate = useNavigate();
   const { data: products = [], setData, loading } = useAsync(() => productService.getSellerProducts());
   const [category, setCategory] = useState<Category | null>(null);
@@ -91,7 +91,7 @@ export default function AdminProductsPage() {
     renderRowActions: ({ row }) => (
       <Box sx={{ display: 'flex', gap: 1 }}>
         <Tooltip title="Düzenle">
-          <IconButton size="small" onClick={() => navigate(`/admin/products/${row.original.id}/edit`)}>
+          <IconButton size="small" onClick={() => navigate(`/seller/products/${row.original.id}/edit`)}>
             <EditOutlined fontSize="small" />
           </IconButton>
         </Tooltip>
@@ -160,7 +160,7 @@ export default function AdminProductsPage() {
 
   return (
     <>
-      <AdminTopbar title="Ürün Yönetimi" searchPlaceholder="Ürün adı veya SKU ara..." onSearch={setSearch} />
+      <SellerTopbar title="Ürün Yönetimi" searchPlaceholder="Ürün adı veya SKU ara..." onSearch={setSearch} />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
           {[null, ...new Set(products.map((p) => p.category))].map((c) => (

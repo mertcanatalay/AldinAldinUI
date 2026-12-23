@@ -5,7 +5,7 @@ import SaveOutlined from '@mui/icons-material/SaveOutlined';
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { toast } from 'react-toastify';
-import AdminTopbar from '../../components/layout/AdminTopbar';
+import SellerTopbar from '../../components/layout/SellerTopbar';
 import SectionCard from '../../components/common/SectionCard';
 import PageLoader from '../../components/common/PageLoader';
 import CityDistrictFields from '../../components/form/CityDistrictFields';
@@ -97,13 +97,13 @@ export default function SellerAccountPage() {
     }
   };
 
-  if (loading) return <><AdminTopbar title="Satıcı Hesabım" /><PageLoader /></>;
+  if (loading) return <><SellerTopbar title="Satıcı Hesabım" /><PageLoader /></>;
 
   const fullName = `${account.firstName} ${account.lastName}`.trim();
 
   return (
     <>
-      <AdminTopbar title="Satıcı Hesabım" />
+      <SellerTopbar title="Satıcı Hesabım" />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Paper variant="outlined" component="section" sx={{ p: 6, display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
           <Box component="label" title="Logoyu değiştir" sx={{ position: 'relative', cursor: 'pointer', '&:hover .logo-overlay': { opacity: 1 } }}>

@@ -15,7 +15,7 @@ interface Props {
   onSearch?: (value: string) => void;
 }
 
-export default function AdminTopbar({ title, searchPlaceholder = 'Sipariş veya ürün ara...', onSearch }: Props) {
+export default function SellerTopbar({ title, searchPlaceholder = 'Sipariş veya ürün ara...', onSearch }: Props) {
   const { logout } = useAuth();
   const { data: notifications = [], reload } = useAsync(() => notificationService.getSellerNotifications());
   const unread = notifications.filter((n) => !n.read).length;
@@ -65,7 +65,7 @@ export default function AdminTopbar({ title, searchPlaceholder = 'Sipariş veya 
           sx={{ flex: 1, fontSize: 14 }}
         />
       </Box>
-      <IconButton component={Link} to="/admin/notifications" aria-label="Bildirimler" sx={{ border: `1px solid ${colors.outlineVariant}` }}>
+      <IconButton component={Link} to="/seller/notifications" aria-label="Bildirimler" sx={{ border: `1px solid ${colors.outlineVariant}` }}>
         <Badge badgeContent={unread} max={99} color="secondary">
           <NotificationsOutlined sx={{ fontSize: 20 }} />
         </Badge>

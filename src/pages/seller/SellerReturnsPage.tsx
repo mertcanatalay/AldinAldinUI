@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { toast } from 'react-toastify';
 import { returnService } from '../../api/services/returnService';
 import { useAsync } from '../../hooks/useAsync';
-import AdminTopbar from '../../components/layout/AdminTopbar';
+import SellerTopbar from '../../components/layout/SellerTopbar';
 import PageLoader from '../../components/common/PageLoader';
 import EmptyState from '../../components/common/EmptyState';
 import StatusChip from '../../components/common/StatusChip';
@@ -23,7 +23,7 @@ const NEXT_ACTIONS: Partial<Record<ReturnStatus, { label: string; status: Return
   Onaylandı: [{ label: 'Ücreti İade Et', status: 'İade Edildi', color: 'success' }],
 };
 
-export default function AdminReturnsPage() {
+export default function SellerReturnsPage() {
   const { data: returns = [], setData, loading } = useAsync(() => returnService.getStoreReturns());
   const [filter, setFilter] = useState<ReturnStatus | 'Tümü'>('Tümü');
   const [search, setSearch] = useState('');
@@ -51,7 +51,7 @@ export default function AdminReturnsPage() {
 
   return (
     <>
-      <AdminTopbar title="İade Talepleri" searchPlaceholder="Sipariş no, müşteri veya ürün..." onSearch={setSearch} />
+      <SellerTopbar title="İade Talepleri" searchPlaceholder="Sipariş no, müşteri veya ürün..." onSearch={setSearch} />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
           {(['Tümü', ...RETURN_STATUSES] as const).map((f) => (
@@ -85,7 +85,7 @@ export default function AdminReturnsPage() {
                         </Box>
                       </TableCell>
                       <TableCell>
-                        <Typography component={Link} to={`/admin/orders/${r.orderNo}`} variant="subtitle2" sx={{ color: colors.primary }}>#{r.orderNo}</Typography>
+                        <Typography component={Link} to={`/seller/orders/${r.orderNo}`} variant="subtitle2" sx={{ color: colors.primary }}>#{r.orderNo}</Typography>
                         <Typography variant="caption" color="text.secondary" component="div">{formatDate(r.createdAt)}</Typography>
                       </TableCell>
                       <TableCell>{r.customerName}</TableCell>

@@ -19,7 +19,7 @@ export default function ForbiddenPage() {
             : 'Bu sayfa yalnızca satıcı hesaplarına açıktır. Satıcı olmak için yeni bir satıcı hesabı oluşturabilirsiniz.'
         }
         actionLabel={isSeller ? 'Satıcı Paneline Git' : 'Ana Sayfaya Dön'}
-        actionTo={isSeller ? '/admin' : '/'}
+        actionTo={isSeller ? '/seller' : '/'}
       />
     </Container>
   );

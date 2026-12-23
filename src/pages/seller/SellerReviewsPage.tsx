@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { toast } from 'react-toastify';
 import { reviewService } from '../../api/services/reviewService';
 import { useAsync } from '../../hooks/useAsync';
-import AdminTopbar from '../../components/layout/AdminTopbar';
+import SellerTopbar from '../../components/layout/SellerTopbar';
 import PageLoader from '../../components/common/PageLoader';
 import EmptyState from '../../components/common/EmptyState';
 import type { ProductReview } from '../../types';
@@ -61,7 +61,7 @@ function ReviewCard({ review, onReplied }: { review: ProductReview; onReplied: (
   );
 }
 
-export default function AdminReviewsPage() {
+export default function SellerReviewsPage() {
   const { data: reviews = [], setData, loading } = useAsync(() => reviewService.getStoreReviews());
   const [filter, setFilter] = useState<Filter>('Tümü');
 
@@ -70,7 +70,7 @@ export default function AdminReviewsPage() {
 
   return (
     <>
-      <AdminTopbar title="Değerlendirmeler" />
+      <SellerTopbar title="Değerlendirmeler" />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
           {FILTERS.map((f) => (

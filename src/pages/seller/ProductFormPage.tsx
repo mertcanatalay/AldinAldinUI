@@ -5,7 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { productService } from '../../api/services/productService';
 import { useAsync } from '../../hooks/useAsync';
-import AdminTopbar from '../../components/layout/AdminTopbar';
+import SellerTopbar from '../../components/layout/SellerTopbar';
 import SectionCard from '../../components/common/SectionCard';
 import PageLoader from '../../components/common/PageLoader';
 import type { CategoryNode, Product, ProductStatus } from '../../types';
@@ -124,7 +124,7 @@ function ProductForm({ id, initial, loading, tree }: { id?: string; initial: For
       form.images.forEach((s) => s.kind === 'new' && URL.revokeObjectURL(s.preview));
       if (!id) {
         toast.success(`${saved.name} ürünü eklendi`);
-        navigate('/admin/products');
+        navigate('/seller/products');
         return;
       }
       // kaydedilen görseller artık üründe: önizlemeler yerine kalıcı adresleri tut
@@ -139,17 +139,17 @@ function ProductForm({ id, initial, loading, tree }: { id?: string; initial: For
 
   return (
     <>
-      <AdminTopbar title="Ürün Yükleme ve Güncelleme" searchPlaceholder="Ürün veya SKU ara..." />
+      <SellerTopbar title="Ürün Yükleme ve Güncelleme" searchPlaceholder="Ürün veya SKU ara..." />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-          <Button component={Link} to="/admin/products" startIcon={<ArrowBack />} color="inherit">
+          <Button component={Link} to="/seller/products" startIcon={<ArrowBack />} color="inherit">
             Ürünlere Dön
           </Button>
           <Box sx={{ ml: 'auto', display: 'flex', p: 1, borderRadius: `${radius.full}px`, bgcolor: colors.surfaceContainerHigh }}>
             <Button size="small" variant={isEdit ? 'contained' : 'text'} color="primary" disabled={!isEdit} sx={{ minHeight: 32 }}>
               Ürün Güncelle
             </Button>
-            <Button size="small" variant={!isEdit ? 'contained' : 'text'} color="primary" onClick={() => navigate('/admin/products/new')} sx={{ minHeight: 32 }}>
+            <Button size="small" variant={!isEdit ? 'contained' : 'text'} color="primary" onClick={() => navigate('/seller/products/new')} sx={{ minHeight: 32 }}>
               Yeni Ürün Yükle
             </Button>
           </Box>
@@ -233,7 +233,7 @@ function ProductForm({ id, initial, loading, tree }: { id?: string; initial: For
                   <Button type="submit" variant="contained" size="large" loading={saving}>
                     {isEdit ? 'Ürünü Güncelle' : 'Ürünü Yükle'}
                   </Button>
-                  <Button component={Link} to="/admin/products" color="inherit">
+                  <Button component={Link} to="/seller/products" color="inherit">
                     İptal Et
                   </Button>
                 </Box>

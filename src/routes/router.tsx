@@ -4,7 +4,7 @@ import PageLoader from '../components/common/PageLoader';
 import MainLayout from '../layouts/MainLayout';
 import AuthLayout from '../layouts/AuthLayout';
 import AccountLayout from '../layouts/AccountLayout';
-import AdminLayout from '../layouts/AdminLayout';
+import SellerLayout from '../layouts/SellerLayout';
 import { GuestOnly, NoSeller, RequireAuth } from './guards';
 import * as P from './pages';
 import { INFO_ROUTES } from '../data/infoPages';
@@ -32,7 +32,7 @@ export const router = createBrowserRouter([
         ),
       })),
       {
-        // satıcı alışveriş tarafına giremez -> /admin
+        // satıcı alışveriş tarafına giremez -> /seller
         element: <NoSeller />,
         children: [
           { index: true, element: page(P.HomePage) },
@@ -83,19 +83,19 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    path: 'admin',
+    path: 'seller',
     element: <RequireAuth role="seller" />,
     children: [
       {
-        element: <AdminLayout />,
+        element: <SellerLayout />,
         children: [
           { index: true, element: page(P.DashboardPage) },
-          { path: 'orders', element: page(P.AdminOrdersPage) },
-          { path: 'orders/:orderNo', element: page(P.AdminOrderDetailPage) },
-          { path: 'returns', element: page(P.AdminReturnsPage) },
-          { path: 'reviews', element: page(P.AdminReviewsPage) },
-          { path: 'notifications', element: page(P.AdminNotificationsPage) },
-          { path: 'products', element: page(P.AdminProductsPage) },
+          { path: 'orders', element: page(P.SellerOrdersPage) },
+          { path: 'orders/:orderNo', element: page(P.SellerOrderDetailPage) },
+          { path: 'returns', element: page(P.SellerReturnsPage) },
+          { path: 'reviews', element: page(P.SellerReviewsPage) },
+          { path: 'notifications', element: page(P.SellerNotificationsPage) },
+          { path: 'products', element: page(P.SellerProductsPage) },
           { path: 'products/new', element: page(P.ProductFormPage) },
           { path: 'products/:id/edit', element: page(P.ProductFormPage) },
           { path: 'account', element: page(P.SellerAccountPage) },

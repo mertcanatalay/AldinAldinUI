@@ -11,7 +11,7 @@ import { Link } from 'react-router';
 import { notificationService } from '../../api/services/notificationService';
 import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { useAsync } from '../../hooks/useAsync';
-import AdminTopbar from '../../components/layout/AdminTopbar';
+import SellerTopbar from '../../components/layout/SellerTopbar';
 import PageLoader from '../../components/common/PageLoader';
 import EmptyState from '../../components/common/EmptyState';
 import type { NotificationType } from '../../types';
@@ -26,7 +26,7 @@ const ICONS: Record<NotificationType, ReactNode> = {
   system: <InfoOutlined />,
 };
 
-export default function AdminNotificationsPage() {
+export default function SellerNotificationsPage() {
   const { data: items = [], setData, loading } = useAsync(() => notificationService.getSellerNotifications());
   const unread = items.filter((n) => !n.read).length;
   // yeni bildirim listenin başına anında eklenir
@@ -39,7 +39,7 @@ export default function AdminNotificationsPage() {
 
   return (
     <>
-      <AdminTopbar title="Bildirimler" />
+      <SellerTopbar title="Bildirimler" />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 880 }}>
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <Typography variant="body2" color="text.secondary">{unread > 0 ? `${unread} okunmamış bildirim` : 'Tüm bildirimler okundu'}</Typography>

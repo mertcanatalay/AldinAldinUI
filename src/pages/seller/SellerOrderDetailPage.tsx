@@ -7,7 +7,7 @@ import { Link, useParams } from 'react-router';
 import { toast } from 'react-toastify';
 import { orderService } from '../../api/services/orderService';
 import { useAsync } from '../../hooks/useAsync';
-import AdminTopbar from '../../components/layout/AdminTopbar';
+import SellerTopbar from '../../components/layout/SellerTopbar';
 import PageLoader from '../../components/common/PageLoader';
 import EmptyState from '../../components/common/EmptyState';
 import SectionCard from '../../components/common/SectionCard';
@@ -65,16 +65,16 @@ function FulfillmentForm({ order, onSaved }: { order: Order; onSaved: (o: Order)
   );
 }
 
-export default function AdminOrderDetailPage() {
+export default function SellerOrderDetailPage() {
   const { orderNo = '' } = useParams();
   const { data: order, setData, loading } = useAsync(() => orderService.getByNo(orderNo), [orderNo]);
 
   return (
     <>
-      <AdminTopbar title={`Sipariş #${orderNo}`} />
+      <SellerTopbar title={`Sipariş #${orderNo}`} />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-          <Button component={Link} to="/admin/orders" color="inherit" startIcon={<ArrowBack />}>Siparişlere Dön</Button>
+          <Button component={Link} to="/seller/orders" color="inherit" startIcon={<ArrowBack />}>Siparişlere Dön</Button>
           {order && <StatusChip status={order.status} size="medium" />}
           <Button sx={{ ml: 'auto' }} variant="outlined" color="inherit" startIcon={<PrintOutlined />} onClick={() => window.print()}>
             Yazdır
@@ -83,7 +83,7 @@ export default function AdminOrderDetailPage() {
         {loading ? (
           <PageLoader />
         ) : !order ? (
-          <EmptyState icon={<ReceiptLongOutlined />} title="Sipariş bulunamadı" actionLabel="Siparişlere Dön" actionTo="/admin/orders" />
+          <EmptyState icon={<ReceiptLongOutlined />} title="Sipariş bulunamadı" actionLabel="Siparişlere Dön" actionTo="/seller/orders" />
         ) : (
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', lg: '1fr 360px' }, gap: 6, alignItems: 'start' }}>
             <Box sx={{ display: 'grid', gap: 6 }}>

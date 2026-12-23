@@ -12,7 +12,7 @@ import { orderService } from '../../api/services/orderService';
 import { productService } from '../../api/services/productService';
 import { useRealtimeEvent } from '../../context/RealtimeContext';
 import { useAsync } from '../../hooks/useAsync';
-import AdminTopbar from '../../components/layout/AdminTopbar';
+import SellerTopbar from '../../components/layout/SellerTopbar';
 import SectionCard from '../../components/common/SectionCard';
 import StatusChip from '../../components/common/StatusChip';
 import PageLoader from '../../components/common/PageLoader';
@@ -56,7 +56,7 @@ export default function DashboardPage() {
 
   return (
     <>
-      <AdminTopbar title="Dashboard" />
+      <SellerTopbar title="Dashboard" />
       <Box component="main" sx={{ p: { xs: 5, md: 8 }, display: 'flex', flexDirection: 'column', gap: 6 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 4 }}>
           <Box>
@@ -68,10 +68,10 @@ export default function DashboardPage() {
             </Typography>
           </Box>
           <Box sx={{ display: 'flex', gap: 3 }}>
-            <Button component={Link} to="/admin/orders" variant="outlined" color="inherit" startIcon={<ReceiptLongOutlined />}>
+            <Button component={Link} to="/seller/orders" variant="outlined" color="inherit" startIcon={<ReceiptLongOutlined />}>
               Siparişleri Yönet
             </Button>
-            <Button component={Link} to="/admin/products/new" variant="contained" startIcon={<Add />}>
+            <Button component={Link} to="/seller/products/new" variant="contained" startIcon={<Add />}>
               Yeni Ürün Ekle
             </Button>
           </Box>
@@ -128,7 +128,7 @@ export default function DashboardPage() {
               <SectionCard
                 title="Kritik Stok"
                 action={
-                  <Button component={Link} to="/admin/products" size="small">
+                  <Button component={Link} to="/seller/products" size="small">
                     Tümü
                   </Button>
                 }
@@ -158,7 +158,7 @@ export default function DashboardPage() {
             <Typography variant="h4" component="h3">
               Son Siparişler
             </Typography>
-            <Button component={Link} to="/admin/orders" size="small">
+            <Button component={Link} to="/seller/orders" size="small">
               Tüm Siparişler
             </Button>
           </Box>
